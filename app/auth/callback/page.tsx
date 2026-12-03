@@ -12,22 +12,48 @@ export default function AuthCallbackPage() {
     const handleCallback = async () => {
       try {
         if (typeof window !== 'undefined') {
-          const hash = window.location.hash;
-          const search = window.location.search;
+          const urlParams = new URLSearchParams(window.location.search);
+          const oauthError = urlParams.get('error_description') || urlParams.get('error');
 
-          if (search && search.includes('code=')) {
-            const urlParams = new URLSearchParams(search);
+          if (oauthError) {
+            router.replace(`/auth?oauth_error=${encodeURIComponent(oauthError)}`);
+            return;
+          }
+
+          // Check if detectSessionInUrl already exchanged the PKCE code
+          let { data: { session } } = await supabase.auth.getSession();
+
+          if (!session) {
             const code = urlParams.get('code');
             if (code) {
-              await supabase.auth.exchangeCodeForSession(code);
+              const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+              if (error) {
+                // Re-check session in case an in-flight detectSessionInUrl completed concurrently
+                const retry = await supabase.auth.getSession();
+                session = retry.data.session;
+                if (!session) {
+                  router.replace(`/auth?oauth_error=${encodeURIComponent(error.message)}`);
+                  return;
+                }
+              } else {
+                session = data.session;
+              }
             }
           }
+
+          if (session) {
+            localStorage.removeItem('nexoraGuestMode');
+            router.replace('/sectors');
+            return;
+          }
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error during callback exchange:', err);
-      } finally {
-        router.replace('/sectors');
+        router.replace(`/auth?oauth_error=${encodeURIComponent(err?.message || 'Google authentication failed.')}`);
+        return;
       }
+
+      router.replace('/auth');
     };
 
     handleCallback();

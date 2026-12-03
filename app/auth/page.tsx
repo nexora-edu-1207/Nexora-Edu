@@ -56,13 +56,26 @@ export default function AuthPage() {
         return;
       }
 
-      if (search && search.includes('code=')) {
+      if (search) {
         const urlParams = new URLSearchParams(search);
+        const oauthErr = urlParams.get('oauth_error') || urlParams.get('error_description') || urlParams.get('error');
+        if (oauthErr) {
+          setErrorMsg(oauthErr);
+        }
+
         const code = urlParams.get('code');
         if (code) {
-          supabase.auth.exchangeCodeForSession(code).then(({ data, error }) => {
-            if (!error && data.session) {
+          supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session) {
+              localStorage.removeItem('nexoraGuestMode');
               router.replace('/sectors');
+            } else {
+              supabase.auth.exchangeCodeForSession(code).then(({ data, error }) => {
+                if (!error && data.session) {
+                  localStorage.removeItem('nexoraGuestMode');
+                  router.replace('/sectors');
+                }
+              });
             }
           });
         }
@@ -71,12 +84,14 @@ export default function AuthPage() {
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
+        localStorage.removeItem('nexoraGuestMode');
         router.replace('/sectors');
       }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session) {
+        localStorage.removeItem('nexoraGuestMode');
         router.replace('/sectors');
       }
     });
