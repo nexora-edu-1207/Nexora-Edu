@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bokfsojrtgtmhsvizozv.supabase.co';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJva2Zzb2pydGd0bWhzdml6b3p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzNTU4NDQsImV4cCI6MjA4OTkzMTg0NH0.jA9qw_nX836NYxfZM2hrDrLBVHKk26dyuVLfV3pt_UU';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://iyixnwhwbsthrmwqrwax.supabase.co';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml5aXhud2h3YnN0aHJtd3Fyd2F4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDc4MDEsImV4cCI6MjExMTYyMzgwMX0.oBG2wD0m2S3zL8xtn1vsmMZ_Q3jQYyTNb6txE665rB4';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {

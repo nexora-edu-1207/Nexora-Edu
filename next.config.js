@@ -5,7 +5,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'bokfsojrtgtmhsvizozv.supabase.co',
+        hostname: 'iyixnwhwbsthrmwqrwax.supabase.co',
       },
       {
         protocol: 'https',
