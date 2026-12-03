@@ -127,22 +127,23 @@ export default function AuthPage() {
     router.replace('/dashboard');
   };
 
-  // Google OAuth Login with dedicated server callback
-  const handleGoogleLogin = async () => {
+  // OAuth Login (Google / LinkedIn OIDC) with dedicated server callback
+  const handleOAuthLogin = async (provider: 'google' | 'linkedin_oidc') => {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const callbackUrl = typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : 'http://localhost:3001/auth/callback';
+      const callbackUrl = typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : 'http://localhost:3000/auth/callback';
       const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
+        provider,
         options: {
           redirectTo: callbackUrl,
-          queryParams: { prompt: 'select_account' }
+          ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {})
         }
       });
       if (error) throw error;
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to initiate Google OAuth gateway.');
+      const label = provider === 'google' ? 'Google' : 'LinkedIn';
+      setErrorMsg(err.message || `Failed to initiate ${label} OAuth gateway.`);
       setLoading(false);
     }
   };
@@ -404,11 +405,11 @@ export default function AuthPage() {
             </div>
           )}
 
-          {/* GOOGLE OAUTH 1-CLICK GATEWAY */}
+          {/* OAUTH 1-CLICK GATEWAYS (GOOGLE & LINKEDIN) */}
           {(tab === 'login' || tab === 'signup') && (
-            <div className="space-y-4 mb-6">
+            <div className="space-y-3 mb-6">
               <button
-                onClick={handleGoogleLogin}
+                onClick={() => handleOAuthLogin('google')}
                 disabled={loading}
                 className="w-full py-3 px-4 rounded-xl bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/[0.1] text-xs font-black tracking-wider text-slate-800 dark:text-white flex items-center justify-center gap-3 transition group shadow-sm"
               >
@@ -421,7 +422,18 @@ export default function AuthPage() {
                 <span>CONTINUE WITH GOOGLE</span>
               </button>
 
-              <div className="flex items-center gap-3">
+              <button
+                onClick={() => handleOAuthLogin('linkedin_oidc')}
+                disabled={loading}
+                className="w-full py-3 px-4 rounded-xl bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/[0.1] text-xs font-black tracking-wider text-slate-800 dark:text-white flex items-center justify-center gap-3 transition group shadow-sm"
+              >
+                <svg className="w-4 h-4 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="#0A66C2">
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                </svg>
+                <span>CONTINUE WITH LINKEDIN</span>
+              </button>
+
+              <div className="flex items-center gap-3 pt-1">
                 <div className="flex-1 h-[1px] bg-slate-200 dark:bg-white/[0.08]"></div>
                 <span className="text-[10px] font-black uppercase text-slate-400 dark:text-white/30 tracking-widest">OR VIA CREDENTIALS</span>
                 <div className="flex-1 h-[1px] bg-slate-200 dark:bg-white/[0.08]"></div>
