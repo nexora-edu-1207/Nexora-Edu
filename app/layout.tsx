@@ -1,25 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Outfit, Inter } from 'next/font/google';
+import { Urbanist } from 'next/font/google';
 import '../styles/globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { CyberToastProvider } from '@/components/CyberToast';
 
-const outfit = Outfit({
+const urbanist = Urbanist({
   subsets: ['latin'],
-  variable: '--font-outfit',
-  display: 'swap',
-});
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-urbanist',
   display: 'swap',
 });
 
 export const viewport: Viewport = {
-  themeColor: '#030712',
+  themeColor: '#050907',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -28,24 +23,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.nexoraedu.co.in'),
   title: {
-    default: 'Nexora | Premier Student Academic & Career Command Hub',
+    default: 'Nexora | Adaptive Educational Intelligence (AEI) Platform',
     template: '%s | Nexora'
   },
-  description: 'AI-driven career pathfinder, academic colleges hub, document vault, and placement readiness platform for students.',
+  description: 'Adaptive Educational Intelligence (AEI) across Nexora Personal and Nexora Campus — career pathfinding, eligibility intelligence, Skills Zone, and document vault.',
   keywords: [
-    'Nexora', 
-    'NEXORA',
-    'NEXORAEDU.CO.IN',
-    'NexoraEdu',
-    'Nexora Education Technologies',
-    'Career Pathfinder', 
-    'Engineering Colleges', 
-    'Polytechnic Diploma Lateral Entry', 
-    'Intermediate MPC', 
-    'BiPC Pre-Medical', 
-    'Student Document Vault', 
-    'AI Career Counselor',
-    'College Admissions Gateway'
+    'Nexora',
+    'Powered By AEI',
+    'AEI',
+    'Adaptive Educational Intelligence',
+    'Nexora Personal',
+    'Nexora Campus',
+    'Career Pathfinder',
+    'Engineering Colleges',
+    'Student Document Vault',
+    'AI Career Counselor'
   ],
   authors: [
     { name: 'Nexora Team', url: 'https://www.nexoraedu.co.in' }
@@ -88,8 +80,8 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'Nexora | Premier Student Academic & Career Command Hub',
-    description: 'AI-driven career pathfinder, academic colleges hub, encrypted document vault, and placement readiness platform.',
+    title: 'Nexora | Adaptive Educational Intelligence (AEI)',
+    description: 'Nexora Personal & Nexora Campus powered by Adaptive Educational Intelligence (AEI).',
     url: 'https://www.nexoraedu.co.in',
     siteName: 'Nexora',
     images: [
@@ -97,7 +89,7 @@ export const metadata: Metadata = {
         url: '/nexora_logo.jpg',
         width: 1200,
         height: 630,
-        alt: 'Nexora - Student Academic & Career Command Hub',
+        alt: 'Nexora - Adaptive Educational Intelligence Platform',
       },
     ],
     locale: 'en_IN',
@@ -105,8 +97,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nexora | Academic & Career Command Hub',
-    description: 'AI-driven career pathfinder, college directory, and encrypted document vault.',
+    title: 'Nexora | Adaptive Educational Intelligence (AEI)',
+    description: 'Nexora Personal & Nexora Campus powered by Adaptive Educational Intelligence.',
     images: ['/nexora_logo.jpg'],
   },
 };
@@ -119,8 +111,8 @@ const jsonLd = {
       '@id': 'https://www.nexoraedu.co.in/#website',
       url: 'https://www.nexoraedu.co.in',
       name: 'Nexora',
-      alternateName: ['NexoraEdu', 'Nexora Education Technologies', 'NEXORAEDU.CO.IN'],
-      description: 'Premier Student Academic & Career Command Hub',
+      alternateName: ['NexoraEdu', 'Nexora AEI', 'Nexora Education Technologies'],
+      description: 'Adaptive Educational Intelligence Platform for Nexora Personal & Nexora Campus',
       publisher: {
         '@id': 'https://www.nexoraedu.co.in/#organization'
       },
@@ -145,8 +137,9 @@ const jsonLd = {
       },
       image: 'https://www.nexoraedu.co.in/nexora_logo.jpg',
       email: 'nexoraofficial1207@gmail.com',
-      description: 'Premier Student Academic & Career Command Hub connecting Intermediate, Polytechnic, and ITI students with top engineering colleges, career pathfinding, and placement readiness.',
+      description: 'Adaptive Educational Intelligence Platform connecting learners and campuses.',
       knowsAbout: [
+        'Adaptive Educational Intelligence',
         'Career Pathfinder',
         'Engineering Colleges',
         'Polytechnic Lateral Entry',
@@ -164,8 +157,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${outfit.variable} ${inter.variable} bg-background text-foreground min-h-screen relative flex flex-col font-sans selection:bg-cyber-cyan selection:text-background`}>
-        {/* Search Engine Schema.org Structured Data (Google / Bing / Edge / Brave Knowledge Graph) */}
+      <body className={`${urbanist.variable} bg-forest-950 text-foreground min-h-dvh relative flex flex-col font-sans selection:bg-cloud selection:text-forest-950`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[1000] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-cloud focus:text-forest-950 focus:font-bold focus:text-xs"
+        >
+          Skip to main content
+        </a>
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -173,22 +172,18 @@ export default function RootLayout({
 
         <ThemeProvider>
           <CyberToastProvider>
-            {/* Background Ambient Mesh Glows */}
-            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-              <div className="absolute -top-40 -left-40 w-96 h-96 bg-cyber-cyan/10 rounded-full blur-[140px] animate-pulse"></div>
-              <div className="absolute top-1/3 -right-40 w-96 h-96 bg-cyber-violet/10 rounded-full blur-[150px]"></div>
-              <div className="absolute -bottom-40 left-1/3 w-96 h-96 bg-cyber-magenta/10 rounded-full blur-[140px]"></div>
+            {/* Subtle Pitch Black Forest Canopy Tint (Matte, No Harsh Glow) */}
+            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+              
+              
             </div>
 
-            {/* Top Header & Bottom Liquid Glass Taskbar */}
             <Navbar />
 
-            {/* Page Content Container */}
-            <main className="flex-1 relative z-10">
+            <main id="main-content" className="flex-1 relative z-10">
               {children}
             </main>
 
-            {/* Comprehensive SEO & Corporate Footer */}
             <Footer />
           </CyberToastProvider>
         </ThemeProvider>

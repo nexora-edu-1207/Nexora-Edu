@@ -3,28 +3,25 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  Home, 
-  GraduationCap, 
-  Sparkles, 
-  FolderLock, 
-  User, 
-  Compass, 
-  LogOut, 
-  ShieldCheck,
-  Globe,
-  Users
+import {
+  Home,
+  GraduationCap,
+  Sparkles,
+  FolderLock,
+  User,
+  Compass,
+  LogOut,
+  Cpu
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { SECTOR_TREES } from '@/lib/sectorTrees';
 import { useCyberToast } from '@/components/CyberToast';
+import { SlidingTabs } from '@/components/ui/SlidingTabs';
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const toast = useCyberToast();
   const [user, setUser] = useState<any>(null);
-
   const [activeSector, setActiveSector] = useState<string>('ENGINEERING');
   const [isGuest, setIsGuest] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
@@ -57,7 +54,6 @@ export default function Navbar() {
     return () => subscription.unsubscribe();
   }, [pathname]);
 
-  // Detect when mobile keyboard is open or an input is focused to hide bottom floating navbar
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -79,11 +75,7 @@ export default function Navbar() {
       const initialHeight = window.visualViewport.height;
       const handleResize = () => {
         if (window.visualViewport) {
-          if (window.visualViewport.height < initialHeight * 0.82) {
-            setIsKeyboardOpen(true);
-          } else {
-            setIsKeyboardOpen(false);
-          }
+          setIsKeyboardOpen(window.visualViewport.height < initialHeight * 0.82);
         }
       };
       window.visualViewport.addEventListener('resize', handleResize);
@@ -110,22 +102,14 @@ export default function Navbar() {
     router.push('/auth');
   };
 
-  // ONLY display taskbar and student header on the student portal pages:
-  // /dashboard, /colleges, /ai, /vault, /profile
-  const dashboardRoutes = ['/dashboard', '/colleges', '/ai', '/vault', '/profile'];
-  const showNav = dashboardRoutes.includes(pathname);
+  const showNav =
+    pathname === '/dashboard' ||
+    pathname.startsWith('/colleges') ||
+    pathname === '/ai' ||
+    pathname === '/vault' ||
+    pathname === '/profile';
 
   if (!showNav) return null;
-
-  // Resolve dynamic sector colors from SECTOR_TREES
-  const sectorKey = Object.keys(SECTOR_TREES).find(
-    (k) => SECTOR_TREES[k].id.toLowerCase() === activeSector.toLowerCase()
-  ) || 'engineering';
-
-  const sectorConfig = SECTOR_TREES[sectorKey] || SECTOR_TREES['engineering'];
-  const primaryColor = sectorConfig?.colorPalette?.primary || '#00F0FF';
-  const secondaryColor = sectorConfig?.colorPalette?.secondary || '#3B82F6';
-  const glowColor = sectorConfig?.colorPalette?.glowColor || 'rgba(0, 240, 255, 0.35)';
 
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: Home },
@@ -135,65 +119,75 @@ export default function Navbar() {
     { name: 'Profile', href: '/profile', icon: User },
   ];
 
+  const isRouteActive = (href: string) =>
+    href === '/colleges' ? pathname.startsWith('/colleges') : pathname === href;
+
   return (
     <>
-      {/* MINIMAL TOP HEADER BAR */}
-      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-background/65 border-b border-black/5 dark:border-white/[0.08] transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-          
-          {/* Brand Logo */}
-          <Link href="/dashboard" className="flex items-center gap-2.5 group">
-            <div 
-              className="relative w-8 h-8 rounded-xl p-[1.5px] group-hover:scale-105 transition-transform shadow-md"
-              style={{
-                background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})`
-              }}
-            >
-              <div className="w-full h-full bg-background rounded-[10px] flex items-center justify-center">
-                <span 
-                  className="font-black text-sm tracking-wider"
-                  style={{ color: primaryColor }}
-                >
-                  N
-                </span>
-              </div>
+      {/* TOP COMMAND HEADER */}
+      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-forest-950/88 border-b border-forest-700/70 transition-colors duration-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+          {/* Brand Identity */}
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-3 group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloud rounded-xl pr-2"
+          >
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+              <img src="/logo.png" alt="Nexora Logo" className="w-9 h-9 object-contain" />
             </div>
             <div>
-              <span className="font-black text-base tracking-widest text-slate-900 dark:text-white flex items-center gap-1.5 leading-none">
-                NEXORA
-                <span 
-                  className="w-1.5 h-1.5 rounded-full animate-pulse"
-                  style={{ backgroundColor: primaryColor }}
-                ></span>
-              </span>
-              <span className="text-[9px] tracking-widest font-bold text-slate-500 dark:text-white/40 block uppercase">
-                STUDENT HUB
+              <div className="flex items-center gap-2">
+                <span className="font-title font-bold text-base tracking-[0.16em] text-foreground leading-none">
+                  NEXORA
+                </span>
+              </div>
+              <span className="text-[10px] tracking-[0.12em] font-semibold text-forest-300 flex items-center gap-1 mt-0.5">
+                <Cpu className="w-2.5 h-2.5 text-cloud" />
+                <span>Powered By AEI</span>
               </span>
             </div>
           </Link>
 
-          {/* Right Controls: Sector, Theme Switcher & Logout */}
+          {/* Desktop Primary Navigation (Adaptive: >= 1024px top bar) */}
+          <nav aria-label="Primary navigation" className="hidden lg:block">
+            <SlidingTabs
+              ariaLabel="Primary navigation tabs"
+              layout="inline"
+              variant="cloud"
+              rounded="xl"
+              size="md"
+              className="bg-forest-900/90 border-forest-700/70"
+              itemClassName="normal-case tracking-wide"
+              value={navItems.find((item) => isRouteActive(item.href))?.href || ''}
+              items={navItems.map((item) => ({
+                id: item.href,
+                label: item.name,
+                href: item.href,
+                icon: item.icon,
+                ariaCurrent: isRouteActive(item.href) ? 'page' : undefined,
+              }))}
+            />
+          </nav>
+
+          {/* Right Controls: Sector Switcher & Session Control */}
           <div className="flex items-center gap-2.5">
-            {/* Sector Indicator */}
             <Link
               href="/sectors"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] hover:border-white/20 transition text-xs font-bold text-slate-700 dark:text-white/80"
+              className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl bg-forest-900 border border-forest-700 hover:border-cloud/50 transition text-xs font-bold text-foreground group"
               title="Switch Academic Sector"
             >
-              <Compass className="w-3.5 h-3.5" style={{ color: primaryColor }} />
-              <span 
-                className="uppercase tracking-wider text-[10px] font-black"
-                style={{ color: primaryColor }}
-              >
+              <Compass className="w-4 h-4 text-cloud group-hover:rotate-45 transition-transform" />
+              <span className="uppercase tracking-wider text-[11px] font-mono font-bold text-cloud max-w-[110px] truncate">
                 {activeSector}
               </span>
             </Link>
 
-            {/* User State */}
             {user || isGuest ? (
               <button
                 onClick={handleLogout}
-                className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] hover:border-red-500/40 hover:bg-red-500/10 flex items-center justify-center text-slate-600 dark:text-white/70 hover:text-red-400 transition"
+                aria-label="Sign Out"
+                className="min-w-[44px] min-h-[44px] rounded-xl bg-forest-900 border border-forest-700 hover:border-red-500/50 hover:bg-red-500/10 flex items-center justify-center text-forest-300 hover:text-red-400 transition cursor-pointer"
                 title="Sign Out"
               >
                 <LogOut className="w-4 h-4" />
@@ -201,66 +195,54 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/auth"
-                className="px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wider uppercase transition shadow-md"
-                style={{
-                  backgroundImage: `linear-gradient(to right, ${primaryColor}, ${secondaryColor})`,
-                  color: '#0A0E1A'
-                }}
+                className="px-4 py-2 min-h-[44px] rounded-xl text-xs font-black tracking-wider uppercase bg-cloud text-forest-950 hover:bg-cloud-bright flex items-center justify-center transition shadow-md"
               >
                 Sign In
               </Link>
             )}
           </div>
-
         </div>
       </header>
 
-      {/* STREAMLINED SYMMETRICAL FLOATING GLASS DOCK (BOTTOM) */}
-      {/* HIDES AUTOMATICALLY WHEN MOBILE KEYBOARD IS OPEN OR INPUT IS FOCUSED */}
-      <div 
-        className={`fixed bottom-3 sm:bottom-5 left-0 right-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none transition-all duration-300 ${
+      {/* MOBILE & TABLET FLOATING BOTTOM DOCK (< 1024px, <= 5 items, >= 44px targets) */}
+      <div
+        className={`lg:hidden fixed bottom-3 sm:bottom-5 left-0 right-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none transition-all duration-300 ${
           isKeyboardOpen ? 'opacity-0 translate-y-12 pointer-events-none' : 'opacity-100 translate-y-0'
         }`}
       >
-        <nav 
-          className="liquid-glass-dock pointer-events-auto w-full max-w-md px-2 py-2 grid grid-cols-5 items-center gap-1 shadow-2xl"
-          style={{
-            boxShadow: `0 15px 35px -5px rgba(0, 0, 0, 0.8), 0 0 25px -5px ${glowColor}`
-          }}
+        <nav
+          aria-label="Mobile navigation"
+          className="liquid-glass-dock pointer-events-auto w-full max-w-md px-2 py-2 grid grid-cols-5 items-center gap-1 shadow-[0_18px_40px_rgba(0,0,0,0.85)]"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const active = isRouteActive(item.href);
 
             if (item.isAi) {
               return (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all duration-200 group ${
-                    isActive
-                      ? 'bg-cyber-cyan/15 border border-cyber-cyan/40 shadow-lg shadow-cyber-cyan/20'
-                      : 'hover:bg-white/[0.04]'
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex flex-col items-center justify-center min-h-[48px] py-1.5 px-1 rounded-2xl transition-all duration-200 group ${
+                    active
+                      ? 'bg-cloud/15 border border-cloud/50'
+                      : 'hover:bg-forest-800/70'
                   }`}
                 >
-                  <div 
-                    className="w-8 h-8 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 shadow-sm"
-                    style={{
-                      background: isActive 
-                        ? `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` 
-                        : 'rgba(0, 240, 255, 0.12)',
-                      border: `1px solid ${primaryColor}50`
-                    }}
+                  <div
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${
+                      active
+                        ? 'bg-cloud text-forest-950 shadow-md'
+                        : 'bg-cloud/15 border border-cloud/35 text-cloud'
+                    }`}
                   >
-                    <Icon 
-                      className={`w-4 h-4 transition-colors ${
-                        isActive ? 'text-background fill-background' : 'text-cyber-cyan'
-                      }`} 
-                    />
+                    <Icon className="w-4 h-4" />
                   </div>
-                  <span 
-                    className="text-[9px] font-black tracking-tight mt-1 truncate max-w-full"
-                    style={{ color: isActive ? primaryColor : 'rgba(255,255,255,0.7)' }}
+                  <span
+                    className={`text-[10px] font-bold tracking-tight mt-1 truncate max-w-full ${
+                      active ? 'text-cloud font-black' : 'text-forest-300'
+                    }`}
                   >
                     Nexora AI
                   </span>
@@ -272,39 +254,30 @@ export default function Navbar() {
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all duration-200 group relative ${
-                  isActive
-                    ? 'bg-white/[0.08] border border-white/[0.12] shadow-md'
-                    : 'text-slate-400 dark:text-white/50 hover:text-white hover:bg-white/[0.04]'
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center min-h-[48px] py-1.5 px-1 rounded-2xl transition-all duration-200 group relative ${
+                  active
+                    ? 'bg-forest-800 border border-cloud/40 text-cloud'
+                    : 'text-forest-400 hover:text-foreground hover:bg-forest-800/60'
                 }`}
-                style={isActive ? { borderColor: `${primaryColor}40` } : undefined}
               >
                 <div className="w-8 h-8 flex items-center justify-center">
-                  <Icon 
-                    className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-                      isActive ? 'stroke-[2.5px]' : 'stroke-[1.75px]'
+                  <Icon
+                    className={`w-5 h-5 transition-transform group-hover:scale-105 ${
+                      active ? 'stroke-[2.4px] text-cloud' : 'stroke-[1.8px]'
                     }`}
-                    style={isActive ? { color: primaryColor } : undefined}
                   />
                 </div>
-                <span 
-                  className={`text-[9px] tracking-tight truncate max-w-full font-bold ${
-                    isActive ? 'font-black' : ''
+                <span
+                  className={`text-[10px] tracking-tight truncate max-w-full ${
+                    active ? 'font-black text-cloud' : 'font-semibold'
                   }`}
-                  style={isActive ? { color: primaryColor } : undefined}
                 >
                   {item.name}
                 </span>
 
-                {/* Subtle active pill indicator on top */}
-                {isActive && (
-                  <span 
-                    className="absolute -top-[1px] w-6 h-[2px] rounded-full"
-                    style={{
-                      backgroundColor: primaryColor,
-                      boxShadow: `0 0 8px ${primaryColor}`
-                    }}
-                  ></span>
+                {active && (
+                  <span className="absolute -top-[1px] w-6 h-[2px] rounded-full bg-cloud" />
                 )}
               </Link>
             );

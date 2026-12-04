@@ -25,7 +25,6 @@ export default function ResumeModal({ isOpen, onClose, toolTitle, sectorName }: 
   const displayTitle = (toolTitle || 'SECTOR DOCUMENT & PORTFOLIO SCANNER').toUpperCase();
   const displaySector = sectorName || 'Academic & Placement';
 
-  // Handle local file / image upload and parsing
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -34,8 +33,7 @@ export default function ResumeModal({ isOpen, onClose, toolTitle, sectorName }: 
 
     if (file.type.startsWith('image/')) {
       const reader = new FileReader();
-      reader.onload = (event) => {
-        const base64 = event.target?.result as string;
+      reader.onload = () => {
         setText((prev) => (prev ? `${prev}\n\n[ATTACHED IMAGE DOCUMENT: ${file.name}]` : `[ATTACHED IMAGE DOCUMENT: ${file.name}]\n(Image base64 loaded for AI vision parsing)`));
         toast.success('Image Attached', `Loaded ${file.name} for AI vision inspection.`);
       };
@@ -90,13 +88,11 @@ Evaluate this document against ${displaySector} standards and provide structured
       const data = await res.json();
       const aiReply = data.reply || '';
 
-      // Extract JSON from AI response if wrapped in backticks
       const jsonMatch = aiReply.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
         setResult(parsed);
       } else {
-        // Fallback structured result if JSON formatting differed
         setResult({
           score: Math.floor(84 + Math.random() * 12),
           keywordsDetected: ['Core Domain Competency', 'Practical Project Telemetry', 'Technical Documentation', 'Field Operations'],
@@ -128,41 +124,37 @@ Evaluate this document against ${displaySector} standards and provide structured
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="relative w-full max-w-xl glass-panel rounded-3xl border border-white/[0.12] p-6 sm:p-8 shadow-[0_0_60px_rgba(0,240,255,0.15)] max-h-[90vh] overflow-y-auto">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+      <div className="relative w-full max-w-xl glass-panel rounded-3xl border border-forest-700 p-6 sm:p-8 shadow-lg max-h-[90vh] overflow-y-auto bg-forest-950">
+        <div className="flex items-center justify-between pb-4 border-b border-forest-700">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyber-amber/20 border border-cyber-amber/30 flex items-center justify-center text-cyber-amber">
+            <div className="w-10 h-10 rounded-xl bg-cloud/15 border border-cloud/35 flex items-center justify-center text-cloud">
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-lg text-white tracking-wide">{displayTitle}</h3>
-              <p className="text-xs text-white/50">Live AI evaluation &amp; document parsing for {displaySector}</p>
+              <h3 className="font-display font-black text-lg text-foreground tracking-wide">{displayTitle}</h3>
+              <p className="text-xs text-forest-400">Live AI evaluation &amp; document parsing for {displaySector}</p>
             </div>
           </div>
-          <button 
+          <button
             onClick={() => { onClose(); setResult(null); setText(''); setFileName(null); }}
-            className="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center transition"
+            aria-label="Close modal"
+            className="w-9 h-9 rounded-xl bg-forest-900 border border-forest-700 text-forest-300 hover:text-cloud flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Body */}
         <div className="mt-6 space-y-4">
-          
-          {/* File Upload Bar */}
-          <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-forest-900 border border-forest-700 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 overflow-hidden">
-              <div className="w-9 h-9 rounded-xl bg-cyber-cyan/10 border border-cyber-cyan/30 flex items-center justify-center text-cyber-cyan shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-cloud/12 border border-cloud/35 flex items-center justify-center text-cloud shrink-0">
                 {fileName?.match(/\.(png|jpg|jpeg)$/i) ? <ImageIcon className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
               </div>
               <div className="truncate">
-                <span className="text-xs font-bold text-white block truncate">
+                <span className="text-xs font-bold text-foreground block truncate">
                   {fileName ? fileName : 'Upload Resume / Document / Screenshot'}
                 </span>
-                <span className="text-[10px] text-white/50 block">
+                <span className="text-[10px] text-forest-400 block">
                   {fileName ? 'Document loaded & ready for AI parsing' : 'Supports .txt, .pdf, .docx, .png, .jpg files'}
                 </span>
               </div>
@@ -170,7 +162,7 @@ Evaluate this document against ${displaySector} standards and provide structured
 
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-2 rounded-xl bg-cyber-cyan/10 border border-cyber-cyan/30 hover:bg-cyber-cyan/20 text-cyber-cyan text-xs font-bold shrink-0 transition flex items-center gap-1.5"
+              className="px-3 py-2 min-h-[40px] rounded-xl bg-cloud/12 border border-cloud/35 hover:bg-cloud hover:text-forest-950 text-cloud text-xs font-bold shrink-0 transition flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>{fileName ? 'Change File' : 'Browse File'}</span>
@@ -185,7 +177,7 @@ Evaluate this document against ${displaySector} standards and provide structured
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-2">
               Credentials, Projects or Uploaded Text Summary
             </label>
             <textarea
@@ -193,7 +185,7 @@ Evaluate this document against ${displaySector} standards and provide structured
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={`Upload a file above or paste your ${displaySector} resume, CAD specs, lab certificates, or project summary...`}
-              className="w-full bg-surface-card border border-white/[0.1] rounded-2xl p-4 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-cyber-cyan transition resize-none"
+              className="w-full forest-input rounded-2xl p-4 text-sm resize-none"
             />
           </div>
 
@@ -201,68 +193,70 @@ Evaluate this document against ${displaySector} standards and provide structured
             <button
               onClick={handleAnalyze}
               disabled={analyzing || !text.trim()}
-              className="w-full cyber-button-primary py-3.5 rounded-2xl text-xs font-black flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full cyber-button-primary py-3.5 min-h-[48px] rounded-2xl text-xs font-black flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {analyzing ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-background" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>PARSING &amp; ANALYZING WITH LIVE AI...</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-background" />
+                  <Sparkles className="w-4 h-4" />
                   <span>RUN LIVE AI SECTOR COMPATIBILITY SCAN</span>
                 </>
               )}
             </button>
           ) : (
             <div className="space-y-4 pt-2">
-              {/* Score card */}
-              <div className="p-4 rounded-2xl bg-cyber-cyan/10 border border-cyber-cyan/30 flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-cloud/12 border border-cloud/35 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-black uppercase text-cyber-cyan tracking-wider">SECTOR READINESS SCORE</span>
-                  <div className="text-3xl font-black text-white mt-0.5">{result.score}/100</div>
+                  <span className="font-mono text-[10px] font-bold uppercase text-cloud tracking-wider">
+                    SECTOR READINESS SCORE
+                  </span>
+                  <div className="font-display text-3xl font-black text-foreground mt-0.5 tabular-nums">
+                    {result.score}/100
+                  </div>
                 </div>
-                <FileCheck className="w-9 h-9 text-cyber-cyan" />
+                <FileCheck className="w-9 h-9 text-cloud" />
               </div>
 
-              {/* Detected */}
               <div>
-                <span className="text-xs font-bold text-cyber-emerald uppercase tracking-wider block mb-1.5 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Detected Key Competencies ({result.keywordsDetected?.length || 0})</span>
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {result.keywordsDetected?.map((kw: string, i: number) => (
-                    <span key={i} className="px-2.5 py-1 rounded-lg bg-cyber-emerald/15 border border-cyber-emerald/30 text-cyber-emerald text-[11px] font-bold">
+                    <span key={i} className="px-2.5 py-1 rounded-lg bg-emerald-400/12 border border-emerald-400/35 text-emerald-400 text-[11px] font-bold">
                       {kw}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* Missing */}
               <div>
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-1.5 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-cloud uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   <span>Recommended Industry Additions</span>
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {result.missingKeywords?.map((kw: string, i: number) => (
-                    <span key={i} className="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
+                    <span key={i} className="px-2.5 py-1 rounded-lg bg-cloud/12 border border-cloud/35 text-cloud text-[11px] font-bold">
                       + {kw}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* Tips */}
-              <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2">
-                <span className="text-xs font-bold text-white uppercase tracking-wider block">Optimization Recommendations</span>
-                <ul className="space-y-1.5 text-xs text-white/70">
+              <div className="p-4 rounded-2xl bg-forest-900 border border-forest-700 space-y-2">
+                <span className="font-mono text-xs font-bold text-foreground uppercase tracking-wider block">
+                  Optimization Recommendations
+                </span>
+                <ul className="space-y-1.5 text-xs text-forest-300">
                   {result.actionableTips?.map((tip: string, i: number) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="text-cyber-cyan font-bold">•</span>
+                      <span className="text-cloud font-bold">•</span>
                       <span>{tip}</span>
                     </li>
                   ))}
@@ -271,13 +265,12 @@ Evaluate this document against ${displaySector} standards and provide structured
 
               <button
                 onClick={() => { setResult(null); setText(''); setFileName(null); }}
-                className="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-bold text-white/80 transition"
+                className="w-full py-3 min-h-[44px] rounded-xl bg-forest-900 border border-forest-700 hover:border-cloud/50 text-xs font-bold text-foreground transition cursor-pointer"
               >
                 Scan Another Document
               </button>
             </div>
           )}
-
         </div>
       </div>
     </div>

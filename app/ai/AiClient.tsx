@@ -58,7 +58,7 @@ const renderFormattedText = (text: string, isUser: boolean = false) => {
 
     if (isTitle) {
       return (
-        <div key={lineIdx} className="text-cyber-cyan font-black text-sm sm:text-base tracking-wide pb-1 mb-2 border-b border-cyber-cyan/20">
+        <div key={lineIdx} className="text-cloud font-display font-black text-sm sm:text-base tracking-wide pb-1 mb-2 border-b border-cloud/25">
           {trimmedLine}
         </div>
       );
@@ -73,9 +73,9 @@ const renderFormattedText = (text: string, isUser: boolean = false) => {
 
       return (
         <div key={lineIdx} className="mb-1.5 leading-relaxed">
-          <span className="text-cyber-cyan font-bold mr-1.5">{label}</span>
+          <span className="text-cloud font-bold mr-1.5">{label}</span>
           {rawBody && (
-            <span className="text-slate-800 dark:text-white/90 font-medium">
+            <span className="text-foreground font-medium">
               {rawBody}
             </span>
           )}
@@ -87,7 +87,7 @@ const renderFormattedText = (text: string, isUser: boolean = false) => {
     const lineWithBullet = hasBullet ? trimmedLine : `• ${trimmedLine}`;
 
     return (
-      <div key={lineIdx} className="mb-1.5 leading-relaxed text-slate-800 dark:text-white/90 font-medium">
+      <div key={lineIdx} className="mb-1.5 leading-relaxed text-foreground font-medium">
         {lineWithBullet}
       </div>
     );
@@ -520,10 +520,8 @@ export default function AiClient() {
   if (loading) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyber-cyan to-cyber-violet animate-spin p-[2px] mb-4">
-          <div className="w-full h-full bg-background rounded-[14px]"></div>
-        </div>
-        <span className="text-xs font-black tracking-widest text-cyber-cyan animate-pulse uppercase">
+        <div className="w-12 h-12 rounded-2xl border-2 border-cloud border-t-transparent animate-spin mb-4" />
+        <span className="font-mono text-xs font-bold tracking-widest text-cloud animate-pulse uppercase">
           INITIALIZING NEXUS AI AGENT...
         </span>
       </div>
@@ -531,27 +529,22 @@ export default function AiClient() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pt-2 h-[calc(100vh-100px)] sm:h-[calc(100vh-110px)] overflow-hidden">
-      
-      {/* 100% FIXED WORKSPACE CONTAINER — NO WINDOW SCROLLING */}
-      <div className="h-full flex flex-row overflow-hidden rounded-3xl border border-slate-200 dark:border-white/[0.08] glass-panel relative shadow-2xl">
-        
-        {/* MOBILE BACKDROP OVERLAY WHEN SIDEBAR IS OPEN */}
+    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pt-3 pb-24 lg:pb-4 h-[calc(100dvh-76px)] overflow-hidden">
+      <div className="h-full flex flex-row overflow-hidden rounded-3xl border border-forest-700 glass-panel relative shadow-2xl">
         {sidebarOpen && (
-          <div 
+          <div
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-30"
+            className="md:hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-30"
           />
         )}
 
-        {/* LEFT CHATGPT-STYLE SIDE PANEL (ALWAYS FLEX-ROW POSITIONED) */}
-        <aside 
-          className={`fixed md:relative inset-y-0 left-0 z-40 w-64 bg-slate-950 border-r border-slate-700/50 dark:border-white/[0.08] flex flex-col transition-transform duration-300 ease-in-out shrink-0 ${
+        {/* LEFT CHAT SIDEBAR */}
+        <aside
+          className={`fixed md:relative inset-y-0 left-0 z-40 w-64 bg-forest-950 border-r border-forest-700 flex flex-col transition-transform duration-300 ease-in-out shrink-0 ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
           }`}
         >
-          {/* New Chat Button */}
-          <div className="p-3 border-b border-slate-700/50 dark:border-white/[0.08] flex items-center gap-2 shrink-0">
+          <div className="p-3 border-b border-forest-700 flex items-center gap-2 shrink-0">
             <button
               onClick={() => {
                 createNewThread();
@@ -559,23 +552,23 @@ export default function AiClient() {
                   setSidebarOpen(false);
                 }
               }}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyber-cyan/20 to-cyber-violet/20 border border-cyber-cyan/30 hover:border-cyber-cyan text-xs font-black text-white flex items-center justify-center gap-2 transition shadow-sm"
+              className="flex-1 py-2.5 min-h-[44px] px-3 rounded-xl bg-cloud/12 border border-cloud/35 hover:bg-cloud hover:text-forest-950 text-xs font-black text-cloud flex items-center justify-center gap-2 transition cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-cyber-cyan" />
-              <span>+ NEW CHAT</span>
+              <Plus className="w-4 h-4" />
+              <span>NEW CHAT</span>
             </button>
 
             <button
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-white/60 hover:text-white"
+              aria-label="Close sidebar"
+              className="md:hidden w-10 h-10 rounded-lg bg-forest-900 border border-forest-700 flex items-center justify-center text-forest-300 hover:text-foreground"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* History Thread List */}
           <div className="flex-1 overflow-y-auto p-2 space-y-1">
-            <span className="px-3 py-1.5 text-[10px] font-black uppercase text-slate-400 dark:text-white/40 tracking-wider block">
+            <span className="px-3 py-1.5 font-mono text-[10px] font-bold uppercase text-forest-400 tracking-wider block">
               CHAT HISTORY
             </span>
 
@@ -588,20 +581,21 @@ export default function AiClient() {
                     setSidebarOpen(false);
                   }
                 }}
-                className={`group flex items-center justify-between p-2.5 rounded-xl cursor-pointer text-xs font-bold transition-all ${
+                className={`group flex items-center justify-between p-2.5 min-h-[42px] rounded-xl cursor-pointer text-xs font-bold transition-all ${
                   activeThreadId === t.id
-                    ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/30'
-                    : 'text-slate-400 dark:text-white/60 hover:bg-white/[0.04] hover:text-white'
+                    ? 'bg-cloud/15 text-cloud border border-cloud/40'
+                    : 'text-forest-300 hover:bg-forest-850 hover:text-foreground'
                 }`}
               >
                 <div className="flex items-center gap-2 overflow-hidden">
-                  <MessageSquare className="w-3.5 h-3.5 shrink-0 text-cyber-cyan" />
+                  <MessageSquare className="w-3.5 h-3.5 shrink-0 text-cloud" />
                   <span className="truncate">{t.title}</span>
                 </div>
 
                 <button
                   onClick={(e) => deleteThread(t.id, e)}
-                  className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-400 transition p-1"
+                  aria-label="Delete thread"
+                  className="opacity-0 group-hover:opacity-100 text-forest-400 hover:text-red-400 transition p-1 cursor-pointer"
                   title="Delete Thread"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -610,79 +604,74 @@ export default function AiClient() {
             ))}
           </div>
 
-          {/* Guest Limit Badge */}
           {isGuest && (
-            <div className="p-3 border-t border-slate-700/50 dark:border-white/[0.08] bg-amber-500/10 text-amber-300 text-[10px] font-bold shrink-0">
+            <div className="p-3 border-t border-forest-700 bg-cloud/10 text-cloud font-mono text-[10px] font-bold shrink-0">
               <span>Guest Queries: {guestCount} / 3 used</span>
             </div>
           )}
         </aside>
 
-        {/* RIGHT MAIN CHAT WORKSPACE — FIXED HEIGHT, ONLY MESSAGES CONTAINER SCROLLS */}
-        <main className="flex-1 flex flex-col h-full min-w-0 bg-slate-900/40 dark:bg-slate-950/40 relative overflow-hidden">
-          
-          {/* Header Bar inside Chat */}
-          <header className="p-3 sm:p-4 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between bg-white/5 backdrop-blur-md shrink-0">
+        {/* RIGHT MAIN CHAT WORKSPACE */}
+        <main className="flex-1 flex flex-col h-full min-w-0 bg-forest-900/50 relative overflow-hidden">
+          <header className="p-3 sm:p-4 border-b border-forest-700 flex items-center justify-between bg-forest-950/75 backdrop-blur-md shrink-0">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition"
+                aria-label="Toggle history panel"
+                className="w-10 h-10 rounded-xl bg-forest-900 border border-forest-700 flex items-center justify-center text-cloud hover:border-cloud/50 transition cursor-pointer"
                 title="Toggle Left Side Panel"
               >
-                <MessageSquare className="w-4 h-4 text-cyber-cyan" />
+                <MessageSquare className="w-4 h-4" />
               </button>
 
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyber-cyan/20 to-cyber-violet/20 border border-cyber-cyan/30 flex items-center justify-center text-cyber-cyan shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-cloud/15 border border-cloud/35 flex items-center justify-center text-cloud shrink-0">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="font-black text-sm text-slate-900 dark:text-white tracking-wide leading-tight">
+                  <h1 className="font-display font-black text-sm text-foreground tracking-wide leading-tight">
                     NEXUS AI COPILOT
-                  </h2>
-                  <span className="text-[10px] text-cyber-emerald font-bold flex items-center gap-1">
+                  </h1>
+                  <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
                     <Brain className="w-3 h-3" />
-                    <span>Llama 3.2 Vision &amp; Handwritten OCR Ready</span>
+                    <span>Vision &amp; Handwritten OCR Ready</span>
                   </span>
                 </div>
               </div>
             </div>
 
             {isGuest && (
-              <span className="px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-[10px] font-black uppercase">
+              <span className="px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/35 text-red-400 font-mono text-[10px] font-bold uppercase">
                 GUEST LOCK ({3 - guestCount} LEFT)
               </span>
             )}
           </header>
 
-          {/* INSIDE CHAT MESSAGES SCROLL CONTAINER ONLY */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             {messages.map((m) => (
               <div
                 key={m.id}
                 className={`flex gap-3 max-w-3xl ${m.sender === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
               >
-                {/* Avatar */}
-                <div 
+                <div
                   className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-md ${
                     m.sender === 'user'
-                      ? 'bg-cyber-cyan text-background font-bold'
-                      : 'bg-cyber-violet/20 border border-cyber-violet/40 text-cyber-violet'
+                      ? 'bg-cloud text-forest-950 font-bold'
+                      : 'bg-forest-850 border border-cloud/35 text-cloud'
                   }`}
                 >
                   {m.sender === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                 </div>
 
-                {/* Bubble */}
-                <div 
+                <div
                   className={`group relative rounded-2xl p-4 text-xs sm:text-sm shadow-md transition-all ${
                     m.sender === 'user'
-                      ? 'bg-gradient-to-r from-cyber-cyan to-blue-600 text-background font-bold rounded-tr-none'
-                      : 'glass-card border border-white/[0.08] text-slate-800 dark:text-white/90 rounded-tl-none'
+                      ? 'bg-cloud text-forest-950 font-bold rounded-tr-none'
+                      : 'glass-card border border-forest-700 text-foreground rounded-tl-none'
                   }`}
                 >
                   {m.imageUrl && (
-                    <div className="mb-3 max-w-xs rounded-xl overflow-hidden border border-white/20 shadow-md">
+                    <div className="mb-3 max-w-xs rounded-xl overflow-hidden border border-forest-700 shadow-md">
                       <img src={m.imageUrl} alt="Attached" className="w-full h-auto object-cover max-h-48" />
                     </div>
                   )}
@@ -693,14 +682,17 @@ export default function AiClient() {
                     <div>{renderFormattedText(m.text)}</div>
                   )}
 
-                  <div className="mt-2 pt-1 border-t border-black/10 dark:border-white/10 flex items-center justify-between text-[10px] opacity-70">
+                  <div className={`mt-2 pt-1.5 border-t flex items-center justify-between text-[10px] font-mono ${
+                    m.sender === 'user' ? 'border-forest-950/20 text-forest-950/75' : 'border-forest-700 text-forest-400'
+                  }`}>
                     <span>{m.timestamp}</span>
                     {m.sender === 'ai' && (
                       <button
                         onClick={() => handleCopyText(m.text, m.id)}
-                        className="hover:text-cyber-cyan transition flex items-center gap-1"
+                        aria-label="Copy response"
+                        className="hover:text-cloud transition flex items-center gap-1 cursor-pointer"
                       >
-                        {copiedId === m.id ? <Check className="w-3 h-3 text-cyber-emerald" /> : <Copy className="w-3 h-3" />}
+                        {copiedId === m.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
                     )}
                   </div>
@@ -710,12 +702,12 @@ export default function AiClient() {
 
             {isTyping && (
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-cyber-violet/20 border border-cyber-violet/40 flex items-center justify-center text-cyber-violet shrink-0">
-                  <Bot className="w-4 h-4 animate-spin" />
+                <div className="w-8 h-8 rounded-xl bg-forest-850 border border-cloud/35 flex items-center justify-center text-cloud shrink-0">
+                  <Bot className="w-4 h-4" />
                 </div>
-                <div className="glass-card rounded-2xl px-4 py-3 border border-white/[0.08] text-xs text-cyber-cyan font-bold flex items-center gap-2">
+                <div className="glass-card rounded-2xl px-4 py-3 border border-forest-700 text-xs text-cloud font-mono font-bold flex items-center gap-2">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>NEXUS AI IS DECODING &amp; SYNTHESIZING RESPONSE...</span>
+                  <span>NEXUS AI IS SYNTHESIZING RESPONSE...</span>
                 </div>
               </div>
             )}
@@ -723,29 +715,29 @@ export default function AiClient() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* CHAT INPUT BAR — FIXED AT BOTTOM OF CHAT WORKSPACE */}
-          <footer className="p-3 sm:p-4 border-t border-slate-200 dark:border-white/[0.08] bg-white/5 backdrop-blur-md shrink-0 space-y-2">
-            
-            {/* Image Preview Badge */}
+          <footer className="p-3 sm:p-4 border-t border-forest-700 bg-forest-950/85 backdrop-blur-md shrink-0 space-y-2.5">
             {attachedImage && (
-              <div className="flex items-center justify-between p-2 rounded-xl bg-cyber-cyan/15 border border-cyber-cyan/30 text-xs text-cyber-cyan">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-cloud/12 border border-cloud/35 text-xs text-cloud">
                 <span className="font-bold truncate flex items-center gap-1.5">
                   <ImageIcon className="w-4 h-4" />
                   <span>{attachedFileName || 'Handwritten Note / Photo Attached'}</span>
                 </span>
-                <button onClick={() => { setAttachedImage(null); setAttachedFileName(null); }} className="hover:text-white">
+                <button
+                  onClick={() => { setAttachedImage(null); setAttachedFileName(null); }}
+                  aria-label="Remove attachment"
+                  className="hover:text-foreground cursor-pointer"
+                >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             )}
 
-            {/* Quick Prompt Chips */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
               {AI_SUGGESTIONS.slice(0, 3).map((sug, i) => (
                 <button
                   key={i}
                   onClick={() => handleSendMessage(sug)}
-                  className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-slate-300 dark:text-white/70 hover:text-white transition shrink-0"
+                  className="px-3 py-1.5 rounded-full bg-forest-900 hover:bg-forest-800 border border-forest-700 hover:border-cloud/45 text-[11px] font-bold text-forest-300 hover:text-cloud transition shrink-0 cursor-pointer"
                 >
                   {sug}
                 </button>
@@ -756,7 +748,8 @@ export default function AiClient() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 hover:border-cyber-cyan flex items-center justify-center text-slate-300 dark:text-white/70 hover:text-cyber-cyan transition shrink-0"
+                aria-label="Attach document or image"
+                className="w-11 h-11 rounded-2xl bg-forest-900 border border-forest-700 hover:border-cloud/60 flex items-center justify-center text-forest-300 hover:text-cloud transition shrink-0 cursor-pointer"
                 title="Attach Handwritten Note / Photo / Document"
               >
                 <Paperclip className="w-4 h-4" />
@@ -776,23 +769,21 @@ export default function AiClient() {
                 onChange={(e) => setInputText(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                 placeholder="Ask Nexus AI or attach a handwritten note photo..."
-                className="flex-1 bg-white dark:bg-surface-card border border-slate-200 dark:border-white/[0.1] rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/30 focus:outline-none focus:border-cyber-cyan transition"
+                className="flex-1 forest-input rounded-2xl px-4 py-3 text-xs sm:text-sm placeholder:text-forest-400"
               />
 
               <button
                 onClick={() => handleSendMessage()}
                 disabled={isTyping || (!inputText.trim() && !attachedImage)}
-                className="w-10 h-10 rounded-2xl bg-gradient-to-r from-cyber-cyan to-cyber-violet text-background font-bold flex items-center justify-center disabled:opacity-40 transition shrink-0 shadow-lg"
+                aria-label="Send message"
+                className="w-11 h-11 rounded-2xl bg-cloud hover:bg-cloud-bright text-forest-950 font-bold flex items-center justify-center disabled:opacity-40 transition shrink-0 shadow-lg cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
           </footer>
-
         </main>
-
       </div>
-
     </div>
   );
 }

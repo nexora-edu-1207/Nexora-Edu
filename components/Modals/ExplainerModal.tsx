@@ -79,31 +79,29 @@ Provide an intuitive, clear breakdown in valid JSON format ONLY (no wrapper code
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="relative w-full max-w-xl glass-panel rounded-3xl border border-white/[0.12] p-6 sm:p-8 shadow-[0_0_60px_rgba(0,240,255,0.15)] max-h-[90vh] overflow-y-auto">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+      <div className="relative w-full max-w-xl glass-panel rounded-3xl border border-forest-700 p-6 sm:p-8 shadow-lg max-h-[90vh] overflow-y-auto bg-forest-950">
+        <div className="flex items-center justify-between pb-4 border-b border-forest-700">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyber-cyan/20 border border-cyber-cyan/30 flex items-center justify-center text-cyber-cyan">
+            <div className="w-10 h-10 rounded-xl bg-cloud/15 border border-cloud/35 flex items-center justify-center text-cloud">
               <Lightbulb className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-lg text-white tracking-wide">{displayTitle}</h3>
-              <p className="text-xs text-white/50">Live AI breakdown of complex {displaySector} concepts</p>
+              <h3 className="font-display font-black text-lg text-foreground tracking-wide">{displayTitle}</h3>
+              <p className="text-xs text-forest-400">Live AI breakdown of complex {displaySector} concepts</p>
             </div>
           </div>
-          <button 
+          <button
             onClick={() => { onClose(); setResult(null); setTerm(''); }}
-            className="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center transition"
+            aria-label="Close modal"
+            className="w-9 h-9 rounded-xl bg-forest-900 border border-forest-700 text-forest-300 hover:text-cloud flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Input */}
         <div className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-2">
               Enter Concept, Theorem, or Topic to Explain
             </label>
             <div className="relative">
@@ -112,13 +110,14 @@ Provide an intuitive, clear breakdown in valid JSON format ONLY (no wrapper code
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
                 placeholder={`e.g. Key principles in ${displaySector}...`}
-                className="w-full bg-surface-card border border-white/[0.1] rounded-2xl pl-4 pr-12 py-3.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-cyber-cyan transition"
+                className="w-full forest-input rounded-2xl pl-4 pr-14 py-3.5 text-sm"
                 onKeyDown={(e) => e.key === 'Enter' && handleExplain()}
               />
               <button
                 onClick={handleExplain}
                 disabled={loading || !term.trim()}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl bg-cyber-cyan text-background font-bold flex items-center justify-center disabled:opacity-50 transition"
+                aria-label="Explain concept"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-cloud text-forest-950 font-bold flex items-center justify-center disabled:opacity-50 transition cursor-pointer"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Compass className="w-4 h-4" />}
               </button>
@@ -127,23 +126,22 @@ Provide an intuitive, clear breakdown in valid JSON format ONLY (no wrapper code
 
           {result && (
             <div className="space-y-4 pt-2">
-              {/* Analogy */}
-              <div className="glass-card rounded-2xl p-5 border border-cyber-cyan/30 bg-cyber-cyan/5 space-y-2">
-                <span className="text-[10px] font-black uppercase text-cyber-cyan tracking-wider flex items-center gap-1.5">
+              <div className="glass-card rounded-2xl p-5 border border-cloud/35 bg-cloud/10 space-y-2">
+                <span className="font-mono text-[10px] font-bold uppercase text-cloud tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Real-World Intuitive Analogy ({result.title})</span>
                 </span>
-                <p className="text-sm font-medium text-white leading-relaxed">{result.analogy}</p>
+                <p className="text-sm font-medium text-foreground leading-relaxed">{result.analogy}</p>
               </div>
 
-              {/* Technical Summary */}
-              <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-1.5">
-                <span className="text-xs font-bold text-white/80 uppercase tracking-wider block">Academic &amp; Sector Context</span>
-                <p className="text-xs text-white/60 leading-relaxed">{result.summary}</p>
+              <div className="p-4 rounded-2xl bg-forest-900 border border-forest-700 space-y-1.5">
+                <span className="font-mono text-xs font-bold text-cloud uppercase tracking-wider block">
+                  Academic &amp; Sector Context
+                </span>
+                <p className="text-xs text-forest-300 leading-relaxed">{result.summary}</p>
               </div>
             </div>
           )}
-
         </div>
       </div>
     </div>

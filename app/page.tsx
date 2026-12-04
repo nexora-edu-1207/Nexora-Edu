@@ -18,58 +18,50 @@ export default function RootPage() {
     const introPlayed = sessionStorage.getItem(SESSION_KEY) === 'true';
     const isGuest = localStorage.getItem('nexoraGuestMode') === 'true';
 
-    // If intro already played this session, skip it and route immediately
     if (introPlayed) {
       supabase.auth.getSession().then(({ data: { session } }) => {
         if (session || isGuest) {
           router.replace('/dashboard');
         } else {
-          // Intro played but logged out → show landing page directly (no re-animation)
           setView('landing');
         }
       });
       return;
     }
 
-    // First visit this session → always show intro for everyone
     setView('intro');
   }, [router]);
 
-  // Called when intro animation finishes
   const handleIntroComplete = async () => {
     sessionStorage.setItem(SESSION_KEY, 'true');
     const isGuest = typeof window !== 'undefined' && localStorage.getItem('nexoraGuestMode') === 'true';
     const { data: { session } } = await supabase.auth.getSession();
 
     if (session || isGuest) {
-      // Authenticated → go to dashboard
       router.replace('/dashboard');
     } else {
-      // Not logged in → reveal the landing homepage
       setView('landing');
     }
   };
 
-  // Determining auth state
   if (view === 'loading') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#030712] px-4 space-y-4 text-center">
-        <div className="w-8 h-8 rounded-full border-2 border-cyber-cyan border-t-transparent animate-spin"></div>
-        <h1 className="text-xl font-black text-white tracking-widest">NEXORA</h1>
-        <p className="text-xs text-slate-400 max-w-md">
-          Premier Student Academic &amp; Career Command Hub for career pathfinding, college discovery, and placement readiness.
+      <div className="min-h-dvh flex flex-col items-center justify-center bg-forest-950 px-4 space-y-4 text-center">
+        <img src="/logo.png" alt="Nexora Logo" className="w-14 h-14 object-contain animate-pulse" />
+        <h1 className="font-title text-2xl font-black text-foreground tracking-[0.2em]">NEXORA</h1>
+        <p className="text-xs text-forest-400 max-w-md font-mono">
+          Adaptive Educational Intelligence Platform — Initializing Workspace
         </p>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen">
-      {/* Hidden Crawlable Heading & Metadata for Search Crawlers & AI Overview Parsers */}
+    <div className="relative min-h-dvh">
       <div className="sr-only">
-        <h1>Nexora - Premier Student Academic &amp; Career Command Hub</h1>
+        <h1>Nexora - Adaptive Educational Intelligence Platform</h1>
         <p>
-          Official website of Nexora (nexoraedu.co.in). AI-driven career pathfinder, college directory, and encrypted student document vault.
+          Official website of Nexora (nexoraedu.co.in). Nexora Personal and Nexora Campus powered by Adaptive Educational Intelligence (AEI).
         </p>
       </div>
       {view === 'intro' ? (

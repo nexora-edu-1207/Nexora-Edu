@@ -24,6 +24,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useCyberToast } from '@/components/CyberToast';
+import { SlidingTabs } from '@/components/ui/SlidingTabs';
 
 export interface VaultFile {
   id: string;
@@ -347,10 +348,8 @@ export default function VaultPage() {
   if (loading) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyber-cyan to-cyber-violet animate-spin p-[2px] mb-4">
-          <div className="w-full h-full bg-background rounded-[14px]"></div>
-        </div>
-        <span className="text-xs font-black tracking-widest text-cyber-cyan animate-pulse uppercase">
+        <div className="w-12 h-12 rounded-2xl border-2 border-cloud border-t-transparent animate-spin mb-4" />
+        <span className="font-mono text-xs font-bold tracking-widest text-cloud animate-pulse uppercase">
           VERIFYING VAULT ACCESS...
         </span>
       </div>
@@ -361,27 +360,27 @@ export default function VaultPage() {
   if (isGuest) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-6">
-        <div className="w-24 h-24 rounded-3xl bg-gradient-to-tr from-cyber-cyan/20 to-cyber-violet/20 border border-cyber-cyan/30 flex items-center justify-center mx-auto text-cyber-cyan shadow-2xl animate-pulse">
+        <div className="w-24 h-24 rounded-3xl bg-cloud/12 border border-cloud/35 flex items-center justify-center mx-auto text-cloud shadow-2xl">
           <FolderLock className="w-12 h-12" />
         </div>
-        
+
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-black uppercase tracking-widest">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-500/10 border border-red-500/35 text-red-400 font-mono text-xs font-bold uppercase tracking-widest">
             <Lock className="w-3.5 h-3.5" />
             <span>GUEST ACCESS RESTRICTED</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h1 className="font-display text-3xl sm:text-5xl font-black text-foreground tracking-tight">
             STUDENT VAULT LOCKED
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-white/60 font-medium max-w-lg mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-forest-300 font-medium max-w-lg mx-auto leading-relaxed">
             Register or Sign In to encrypt, upload, and securely access your timetables, academic documents, and smart notes in your personal Vault locker.
           </p>
         </div>
-        
-        <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+
+        <div className="pt-4 flex justify-center">
           <button
             onClick={() => router.push('/auth')}
-            className="cyber-button-primary px-8 py-4 rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-xl w-full sm:w-auto"
+            className="cyber-button-primary px-8 py-4 min-h-[48px] rounded-2xl text-xs font-black flex items-center justify-center gap-2"
           >
             <Lock className="w-4 h-4" />
             <span>REGISTER / SIGN IN TO UNLOCK</span>
@@ -633,314 +632,287 @@ export default function VaultPage() {
     });
 
   return (
-    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pt-2 h-[calc(100vh-100px)] sm:h-[calc(100vh-110px)] overflow-hidden">
-      
-      {/* 100% FIXED WORKSPACE CONTAINER — NO WINDOW SCROLLING */}
-      <div className="h-full flex flex-col overflow-hidden rounded-3xl border border-slate-200 dark:border-white/[0.08] glass-panel relative shadow-2xl p-4 sm:p-6 space-y-4">
-        
+    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pt-3 pb-24 lg:pb-4 h-[calc(100dvh-76px)] overflow-hidden">
+      <div className="h-full flex flex-col overflow-hidden rounded-3xl border border-forest-700 glass-panel relative shadow-2xl p-4 sm:p-6 space-y-4">
         {/* FIXED HEADER SECTION */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0 pb-3 border-b border-slate-200 dark:border-white/[0.08]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0 pb-3 border-b border-forest-700">
           <div>
-            <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/30">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cloud/12 text-cloud border border-cloud/35">
                 USER PRIVATE LOCKER
               </span>
             </div>
-            <h1 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <h1 className="font-display text-xl sm:text-3xl font-black text-foreground tracking-tight flex items-center gap-2">
               <span>DOCUMENT VAULT</span>
-              <FolderLock className="w-6 h-6 sm:w-7 sm:h-7 text-cyber-cyan" />
+              <FolderLock className="w-6 h-6 sm:w-7 sm:h-7 text-cloud" />
             </h1>
-            <p className="text-[11px] sm:text-xs text-slate-600 dark:text-white/60 font-medium">
-              Student: <span className="text-cyber-cyan font-bold">{studentName}</span> • Encrypted Private Document Locker
+            <p className="text-[11px] sm:text-xs text-forest-300 font-medium">
+              Student: <span className="text-cloud font-bold">{studentName}</span> • Encrypted Private Document Locker
             </p>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-            {/* Create Quick Note Button */}
             <button
               onClick={() => setNoteModalOpen(true)}
-              className="flex-1 sm:flex-none min-h-[44px] py-2.5 px-3 rounded-2xl bg-cyber-violet/20 hover:bg-cyber-violet/30 border border-cyber-violet/40 text-cyber-violet font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition shadow-md active:scale-95 text-center shrink-0"
+              className="flex-1 sm:flex-none min-h-[44px] py-2.5 px-4 rounded-2xl bg-forest-900 hover:bg-forest-800 border border-cloud/40 text-cloud font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <StickyNote className="w-4 h-4 shrink-0" />
-              <span>+ CREATE NOTE</span>
+              <span>CREATE NOTE</span>
             </button>
 
-            {/* Upload Button */}
             <button
               onClick={() => setUploadModalOpen(true)}
-              className="flex-1 sm:flex-none min-h-[44px] cyber-button-primary py-2.5 px-3.5 rounded-2xl text-[11px] sm:text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg active:scale-95 text-center shrink-0"
+              className="flex-1 sm:flex-none min-h-[44px] cyber-button-primary py-2.5 px-4 rounded-2xl text-[11px] sm:text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5"
             >
-              <Upload className="w-4 h-4 shrink-0 text-background" />
-              <span>+ UPLOAD DOCUMENT</span>
+              <Upload className="w-4 h-4 shrink-0" />
+              <span>UPLOAD DOCUMENT</span>
             </button>
           </div>
         </div>
 
-      {/* STORAGE METRICS & COMPACT SEARCH BAR */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 shrink-0">
-        
-        {/* Dynamic Storage Gauge */}
-        <div className="glass-panel rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 shadow-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-cyber-cyan/10 border border-cyber-cyan/30 flex items-center justify-center text-cyber-cyan shrink-0">
-                <HardDrive className="w-4 h-4 sm:w-5 sm:h-5" />
+        {/* STORAGE METRICS & COMPACT SEARCH BAR */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div className="glass-panel rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between space-y-2.5 border border-forest-700">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cloud/12 border border-cloud/35 flex items-center justify-center text-cloud shrink-0">
+                  <HardDrive className="w-4 h-4 sm:w-5 sm:h-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-[11px] sm:text-xs font-black uppercase tracking-wider text-foreground">
+                    VAULT STORAGE
+                  </h2>
+                  <span className="text-[10px] text-forest-400 font-mono tabular-nums">
+                    {files.length} Document Records Saved
+                  </span>
+                </div>
               </div>
-              <div>
-                <h3 className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                  VAULT STORAGE
-                </h3>
-                <span className="text-[10px] text-slate-500 dark:text-white/50 font-mono">
-                  {files.length} Document Records Saved
-                </span>
+
+              <span className="text-[10px] sm:text-xs font-black text-cloud font-mono tabular-nums bg-cloud/12 px-2 py-0.5 rounded-lg border border-cloud/30">
+                {memoryPercent}% USED
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <div className="w-full h-2 sm:h-2.5 rounded-full bg-forest-950 overflow-hidden p-0.5 border border-forest-700">
+                <div
+                  className="h-full rounded-full bg-cloud transition-all duration-500"
+                  style={{ width: `${memoryPercent}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[10px] font-bold text-forest-400 font-mono tabular-nums">
+                <span>{totalMB} MB Used</span>
+                <span>512 MB Allocated</span>
               </div>
             </div>
-
-            <span className="text-[10px] sm:text-xs font-black text-cyber-cyan font-mono bg-cyber-cyan/10 px-2 py-0.5 rounded-lg border border-cyber-cyan/20">
-              {memoryPercent}% USED
-            </span>
           </div>
 
-          <div className="space-y-1">
-            <div className="w-full h-2 sm:h-2.5 rounded-full bg-slate-200 dark:bg-white/[0.06] overflow-hidden p-0.5 border border-slate-300 dark:border-white/[0.08]">
-              <div 
-                className="h-full rounded-full bg-gradient-to-r from-cyber-cyan via-cyber-violet to-cyber-pink transition-all duration-500"
-                style={{ width: `${memoryPercent}%` }}
-              ></div>
-            </div>
-            <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-bold text-slate-500 dark:text-white/50 font-mono">
-              <span>{totalMB} MB Used</span>
-              <span>512 MB Allocated</span>
-            </div>
-          </div>
-        </div>
+          <div className="lg:col-span-2 glass-panel rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col justify-center space-y-2.5 border border-forest-700">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex-1 min-w-0 pr-1">
+                <SlidingTabs
+                  ariaLabel="Vault document categories"
+                  layout="scroll"
+                  variant="cloud"
+                  rounded="xl"
+                  size="sm"
+                  value={activeCategory}
+                  onChange={setActiveCategory}
+                  itemClassName="font-mono text-[10px] sm:text-xs"
+                  items={CATEGORIES.map((cat) => ({ id: cat, label: cat }))}
+                />
+              </div>
 
-        {/* Category Filter Pills & Icon Search Button */}
-        <div className="lg:col-span-2 glass-panel rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col justify-center space-y-2.5 shadow-lg">
-          
-          {/* Top Control Bar: Category Pills + Search Icon Button */}
-          <div className="flex items-center justify-between gap-2">
-            
-            {/* Category Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none flex-1 pr-1">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider transition shrink-0 ${
-                    activeCategory === cat
-                      ? 'bg-cyber-cyan text-background shadow-md shadow-cyber-cyan/20'
-                      : 'bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-white/60 hover:bg-slate-200 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            {/* Toggleable Search Icon Button */}
-            <button
-              onClick={() => {
-                const nextState = !isSearchOpen;
-                setIsSearchOpen(nextState);
-                if (!nextState) setSearchQuery('');
-              }}
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-black transition shrink-0 active:scale-95 ${
-                isSearchOpen || searchQuery
-                  ? 'bg-cyber-cyan text-background border-cyber-cyan shadow-md shadow-cyber-cyan/20'
-                  : 'bg-slate-100 dark:bg-white/[0.05] border-slate-200 dark:border-white/[0.1] text-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-white/[0.1]'
-              }`}
-              title="Toggle Search Bar"
-            >
-              <Search className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">SEARCH</span>
-              {searchQuery && (
-                <span className="w-2 h-2 rounded-full bg-red-400 animate-ping" />
-              )}
-            </button>
-          </div>
-
-          {/* Expandable Search Bar Input Box (Only visible when search icon clicked or query present) */}
-          {(isSearchOpen || searchQuery) && (
-            <div className="relative animate-in fade-in slide-in-from-top-2 duration-200 pt-0.5">
-              <Search className="w-4 h-4 text-cyber-cyan absolute left-3.5 top-2.5" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search timetables, syllabus PDFs, or study notes..."
-                autoFocus
-                className="w-full bg-slate-100 dark:bg-surface-card border border-cyber-cyan/40 rounded-xl pl-10 pr-9 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/30 focus:outline-none focus:border-cyber-cyan transition font-medium shadow-inner"
-              />
               <button
                 onClick={() => {
-                  setSearchQuery('');
-                  setIsSearchOpen(false);
+                  const nextState = !isSearchOpen;
+                  setIsSearchOpen(nextState);
+                  if (!nextState) setSearchQuery('');
                 }}
-                className="absolute right-2.5 top-2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
+                aria-label="Toggle Search Bar"
+                className={`min-h-[38px] px-3 py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-black transition shrink-0 cursor-pointer ${
+                  isSearchOpen || searchQuery
+                    ? 'bg-cloud text-forest-950 border-cloud'
+                    : 'bg-forest-950 border-forest-700 text-forest-300 hover:border-cloud/45 hover:text-cloud'
+                }`}
+                title="Toggle Search Bar"
               >
-                <X className="w-3.5 h-3.5" />
+                <Search className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">SEARCH</span>
               </button>
             </div>
-          )}
 
+            {(isSearchOpen || searchQuery) && (
+              <div className="relative pt-0.5">
+                <Search className="w-4 h-4 text-cloud absolute left-3.5 top-3" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search timetables, syllabus PDFs, or study notes..."
+                  autoFocus
+                  className="w-full forest-input rounded-xl pl-10 pr-9 py-2.5 text-xs font-medium"
+                />
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setIsSearchOpen(false);
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-2.5 p-1 rounded-lg text-forest-400 hover:text-foreground transition cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-      </div>
+        {/* FILES GRID */}
+        <div className="flex-1 overflow-y-auto pr-1 pb-12">
+          {filteredFiles.length === 0 ? (
+            <div className="glass-panel rounded-3xl p-12 text-center space-y-4 border border-forest-700">
+              <FolderLock className="w-12 h-12 text-forest-600 mx-auto" />
+              <h3 className="font-display text-base font-black text-foreground">
+                No Vault Documents in {activeCategory}
+              </h3>
+              <p className="text-xs text-forest-300 max-w-sm mx-auto">
+                Your document locker is empty in this category. Upload PDFs, timetables, or create quick notes to store documents here.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredFiles.map((file) => {
+                const isPdf = file.file_type === 'application/pdf' || file.file_url?.startsWith('data:application/pdf') || file.name.toLowerCase().endsWith('.pdf');
+                const isImage = file.file_url?.startsWith('data:image/') ||
+                  file.file_type?.startsWith('image/') ||
+                  /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name) ||
+                  file.content?.startsWith('[IMAGE DOCUMENT:');
 
-      {/* FILES GRID WITH INTERNAL SCROLL ONLY — STATIONARY LAYOUT */}
-      <div className="flex-1 overflow-y-auto pr-1 pb-14 scrollbar-thin scrollbar-thumb-cyber-cyan/20">
-        {filteredFiles.length === 0 ? (
-          <div className="glass-panel rounded-3xl p-12 text-center space-y-4">
-            <FolderLock className="w-12 h-12 text-slate-300 dark:text-white/20 mx-auto" />
-            <h3 className="text-base font-black text-slate-900 dark:text-white">No Vault Documents in {activeCategory}</h3>
-            <p className="text-xs text-slate-500 dark:text-white/50 max-w-sm mx-auto">
-              Your document locker is empty in this category. Upload PDFs, timetables, or create quick notes to store documents here.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredFiles.map((file) => {
-              const isPdf = file.file_type === 'application/pdf' || file.file_url?.startsWith('data:application/pdf') || file.name.toLowerCase().endsWith('.pdf');
-              const isImage = file.file_url?.startsWith('data:image/') || 
-                file.file_type?.startsWith('image/') || 
-                /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name) ||
-                file.content?.startsWith('[IMAGE DOCUMENT:');
-
-              return (
-                <div
-                  key={file.id}
-                  className="glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between space-y-4 group relative overflow-hidden"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] group-hover:bg-cyber-cyan group-hover:text-background flex items-center justify-center text-cyber-cyan transition shrink-0">
-                        {isPdf ? (
-                          <FileText className="w-5 h-5 text-red-400" />
-                        ) : isImage ? (
-                          <ImageIcon className="w-5 h-5 text-cyber-cyan" />
-                        ) : (
-                          <StickyNote className="w-5 h-5 text-cyber-violet" />
-                        )}
-                      </div>
-
-                      <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-white/60">
-                        {file.category}
-                      </span>
-                    </div>
-
-                    <h3 className="font-black text-sm text-slate-900 dark:text-white group-hover:text-cyber-cyan transition line-clamp-1">
-                      {file.name}
-                    </h3>
-                    
-                    <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-white/40 mt-1">
-                      <span>{file.size}</span>
-                      <span>•</span>
-                      <span>{file.date}</span>
-                    </div>
-
-                    {/* Image Thumbnail preview if image file */}
-                    {isImage && file.file_url ? (
-                      <div className="mt-3 relative h-28 rounded-2xl overflow-hidden border border-slate-200 dark:border-white/[0.08] bg-slate-900">
-                        <img src={file.file_url} alt={file.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2.5">
-                          <span className="text-[10px] font-bold text-white flex items-center gap-1">
-                            <Eye className="w-3 h-3 text-cyber-cyan" />
-                            <span>Click Inspect to view image</span>
-                          </span>
+                return (
+                  <div
+                    key={file.id}
+                    className="glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between space-y-4 group relative overflow-hidden"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <div className="w-11 h-11 rounded-2xl bg-forest-950 border border-forest-700 group-hover:bg-cloud group-hover:border-cloud group-hover:text-forest-950 flex items-center justify-center text-cloud transition shrink-0">
+                          {isPdf ? (
+                            <FileText className="w-5 h-5" />
+                          ) : isImage ? (
+                            <ImageIcon className="w-5 h-5" />
+                          ) : (
+                            <StickyNote className="w-5 h-5" />
+                          )}
                         </div>
+
+                        <span className="font-mono text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-forest-950 border border-forest-700 text-forest-300">
+                          {file.category}
+                        </span>
                       </div>
-                    ) : isPdf ? (
-                      <div className="mt-3 p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-300 text-xs font-bold flex items-center gap-2">
-                        <FileText className="w-4 h-4 shrink-0" />
-                        <span className="truncate">PDF Document • Embedded View &amp; Download</span>
+
+                      <h3 className="font-display font-black text-sm text-foreground group-hover:text-cloud transition-colors line-clamp-1">
+                        {file.name}
+                      </h3>
+
+                      <div className="flex items-center gap-3 font-mono text-xs text-forest-400 mt-1 tabular-nums">
+                        <span>{file.size}</span>
+                        <span>•</span>
+                        <span>{file.date}</span>
                       </div>
-                    ) : (
-                      <p className="text-xs text-slate-600 dark:text-white/50 mt-3 line-clamp-2 leading-relaxed bg-slate-100/70 dark:bg-white/[0.02] p-2.5 rounded-xl border border-slate-200 dark:border-white/[0.04] font-mono">
-                        {file.content}
-                      </p>
-                    )}
+
+                      {isImage && file.file_url ? (
+                        <div className="mt-3 relative h-28 rounded-2xl overflow-hidden border border-forest-700 bg-forest-950">
+                          <img src={file.file_url} alt={file.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2.5">
+                            <span className="text-[10px] font-bold text-foreground flex items-center gap-1">
+                              <Eye className="w-3 h-3 text-cloud" />
+                              <span>Click Inspect to view image</span>
+                            </span>
+                          </div>
+                        </div>
+                      ) : isPdf ? (
+                        <div className="mt-3 p-3 rounded-2xl bg-cloud/10 border border-cloud/25 text-cloud text-xs font-bold flex items-center gap-2">
+                          <FileText className="w-4 h-4 shrink-0" />
+                          <span className="truncate">PDF Document • Embedded View &amp; Download</span>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-forest-300 mt-3 line-clamp-2 leading-relaxed bg-forest-950/80 p-2.5 rounded-xl border border-forest-700 font-mono">
+                          {file.content}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="pt-3 border-t border-forest-700/70 flex items-center justify-between gap-2">
+                      <button
+                        onClick={() => handleInspectFile(file)}
+                        className="flex-1 py-2.5 min-h-[40px] px-3 rounded-xl bg-forest-950 border border-forest-700 hover:border-cloud/50 text-xs font-bold text-cloud flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Inspect</span>
+                      </button>
+
+                      <button
+                        onClick={() => handleShareToWhatsApp(file)}
+                        aria-label="Share on WhatsApp"
+                        className="w-10 h-10 rounded-xl bg-emerald-400/10 hover:bg-emerald-400/20 border border-emerald-400/35 text-emerald-400 flex items-center justify-center transition cursor-pointer"
+                        title="Forward to WhatsApp"
+                      >
+                        <Share2 className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        onClick={() => handleDeleteFile(file.id)}
+                        aria-label="Delete document"
+                        className="w-10 h-10 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-400 flex items-center justify-center transition cursor-pointer"
+                        title="Delete Document"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
-
-                  {/* Actions */}
-                  <div className="pt-3 border-t border-slate-200 dark:border-white/[0.06] flex items-center justify-between gap-2">
-                    <button
-                      onClick={() => handleInspectFile(file)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] text-xs font-bold text-cyber-cyan flex items-center justify-center gap-1.5 transition"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>Inspect</span>
-                    </button>
-
-                    <button
-                      onClick={() => handleShareToWhatsApp(file)}
-                      className="w-9 h-9 rounded-xl bg-cyber-emerald/10 hover:bg-cyber-emerald/20 border border-cyber-emerald/30 text-cyber-emerald flex items-center justify-center transition"
-                      title="Forward to WhatsApp"
-                    >
-                      <Share2 className="w-4 h-4" />
-                    </button>
-
-                    <button
-                      onClick={() => handleDeleteFile(file.id)}
-                      className="w-9 h-9 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 flex items-center justify-center transition"
-                      title="Delete Document"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                </div>
-              );
-            })}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
-      </div>
-
-      {/* INSPECT DOCUMENT / FULL-RESOLUTION IMAGE / INTERACTIVE PDF MODAL */}
+      {/* INSPECT DOCUMENT MODAL */}
       {selectedFile && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md pb-24 sm:pb-4">
-          <div className="relative w-full max-w-3xl glass-panel rounded-3xl border border-white/[0.12] p-5 sm:p-8 shadow-2xl max-h-[85vh] overflow-y-auto space-y-4 sm:space-y-6 z-[105]">
-            
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-white/[0.08]">
+          <div className="relative w-full max-w-3xl glass-panel rounded-3xl border border-forest-700 p-5 sm:p-8 shadow-2xl max-h-[85vh] overflow-y-auto space-y-5 z-[105] bg-forest-950">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-forest-700">
               <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-cyber-cyan px-2 py-0.5 rounded-md bg-cyber-cyan/10">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-cloud px-2.5 py-0.5 rounded-md bg-cloud/12 border border-cloud/30">
                   {selectedFile.category} LOCKER
                 </span>
-                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">{selectedFile.name}</h2>
-                <div className="text-xs text-slate-500 dark:text-white/50">
+                <h2 className="font-display text-lg sm:text-xl font-black text-foreground">{selectedFile.name}</h2>
+                <div className="text-xs text-forest-400 font-mono">
                   <span>Student: {selectedFile.student_name || studentName}</span> • <span>Size: {selectedFile.size}</span> • <span>Date: {selectedFile.date}</span>
                 </div>
               </div>
 
               <button
                 onClick={() => setSelectedFile(null)}
-                className="w-8 h-8 rounded-full bg-slate-200 dark:bg-white/[0.05] hover:bg-slate-300 dark:hover:bg-white/[0.1] text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition shrink-0"
+                aria-label="Close modal"
+                className="w-9 h-9 rounded-xl bg-forest-900 border border-forest-700 text-forest-300 hover:text-cloud flex items-center justify-center transition shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* INTERACTIVE PDF VIEWER IF PDF */}
             {selectedFile.file_type === 'application/pdf' || selectedFile.file_url?.startsWith('data:application/pdf') || selectedFile.name.toLowerCase().endsWith('.pdf') ? (
               <div className="space-y-4">
                 {activeInspectUrl ? (
                   <div className="space-y-3">
-                    <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/[0.1] bg-slate-950 h-[48vh] relative shadow-inner flex flex-col items-center justify-center">
-                      <object 
-                        data={activeInspectUrl} 
-                        type="application/pdf"
-                        className="w-full h-full"
-                      >
+                    <div className="rounded-2xl overflow-hidden border border-forest-700 bg-forest-950 h-[48vh] relative shadow-inner flex flex-col items-center justify-center">
+                      <object data={activeInspectUrl} type="application/pdf" className="w-full h-full">
                         <embed src={activeInspectUrl} type="application/pdf" className="w-full h-full" />
                         <div className="p-6 text-center space-y-3">
-                          <FileText className="w-12 h-12 text-cyber-cyan mx-auto animate-pulse" />
-                          <p className="text-xs text-white/80 font-bold">PDF Document Stream Ready ({selectedFile.size})</p>
-                          <button
-                            onClick={() => window.open(activeInspectUrl, '_blank')}
-                            className="cyber-button-primary px-5 py-2.5 rounded-xl text-xs font-black"
-                          >
+                          <FileText className="w-12 h-12 text-cloud mx-auto" />
+                          <p className="text-xs text-foreground font-bold">PDF Document Stream Ready ({selectedFile.size})</p>
+                          <button onClick={() => window.open(activeInspectUrl, '_blank')} className="cyber-button-primary px-5 py-2.5 rounded-xl text-xs font-black">
                             TAP TO VIEW PDF FULLSCREEN
                           </button>
                         </div>
@@ -951,7 +923,7 @@ export default function VaultPage() {
                       <button
                         type="button"
                         onClick={() => window.open(activeInspectUrl, '_blank')}
-                        className="py-3.5 px-4 rounded-2xl bg-cyber-cyan/20 border border-cyber-cyan/40 hover:bg-cyber-cyan/30 text-cyber-cyan font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 shadow-md"
+                        className="py-3.5 min-h-[48px] px-4 rounded-2xl bg-cloud/12 border border-cloud/35 hover:bg-cloud/20 text-cloud font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
                       >
                         <Eye className="w-4 h-4 shrink-0" />
                         <span>VIEW PDF FULLSCREEN</span>
@@ -960,7 +932,7 @@ export default function VaultPage() {
                       <a
                         href={activeInspectUrl}
                         download={selectedFile.name}
-                        className="py-3.5 px-4 rounded-2xl bg-cyber-cyan text-background hover:brightness-110 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 shadow-lg"
+                        className="py-3.5 min-h-[48px] px-4 rounded-2xl bg-cloud text-forest-950 hover:bg-cloud-bright font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg"
                       >
                         <Download className="w-4 h-4 shrink-0" />
                         <span>DOWNLOAD PDF ({selectedFile.size})</span>
@@ -968,20 +940,20 @@ export default function VaultPage() {
                     </div>
                   </div>
                 ) : isResolvingBlob ? (
-                  <div className="p-8 rounded-2xl bg-slate-900 border border-cyber-cyan/20 text-center space-y-3">
-                    <Loader2 className="w-8 h-8 text-cyber-cyan animate-spin mx-auto" />
-                    <p className="text-xs font-bold text-white">Loading Interactive Document Viewer ({selectedFile.size})...</p>
+                  <div className="p-8 rounded-2xl bg-forest-900 border border-forest-700 text-center space-y-3">
+                    <Loader2 className="w-8 h-8 text-cloud animate-spin mx-auto" />
+                    <p className="text-xs font-bold text-foreground">Loading Interactive Document Viewer ({selectedFile.size})...</p>
                   </div>
                 ) : (
-                  <div className="p-8 rounded-2xl bg-slate-900 border border-cyber-cyan/30 text-center space-y-4">
-                    <FileText className="w-12 h-12 text-cyber-cyan mx-auto animate-pulse" />
+                  <div className="p-8 rounded-2xl bg-forest-900 border border-cloud/35 text-center space-y-4">
+                    <FileText className="w-12 h-12 text-cloud mx-auto" />
                     <div className="space-y-1">
-                      <h4 className="text-sm font-black text-white uppercase tracking-wider">LOAD DOCUMENT FILE ({selectedFile.size})</h4>
-                      <p className="text-xs text-white/60 max-w-sm mx-auto font-medium leading-relaxed">
-                        Select <span className="text-cyber-cyan font-bold">{selectedFile.name}</span> from your device to stream the PDF directly into the viewer.
+                      <h4 className="text-sm font-black text-foreground uppercase tracking-wider">LOAD DOCUMENT FILE ({selectedFile.size})</h4>
+                      <p className="text-xs text-forest-300 max-w-sm mx-auto font-medium leading-relaxed">
+                        Select <span className="text-cloud font-bold">{selectedFile.name}</span> from your device to stream the PDF directly into the viewer.
                       </p>
                     </div>
-                    
+
                     <input
                       type="file"
                       id="resync-file-input"
@@ -1000,18 +972,17 @@ export default function VaultPage() {
                     <button
                       type="button"
                       onClick={() => document.getElementById('resync-file-input')?.click()}
-                      className="cyber-button-primary px-6 py-3 rounded-xl text-xs font-black inline-flex items-center gap-2 shadow-lg"
+                      className="cyber-button-primary px-6 py-3 rounded-xl text-xs font-black inline-flex items-center gap-2"
                     >
-                      <Upload className="w-4 h-4 text-background" />
+                      <Upload className="w-4 h-4" />
                       <span>SELECT {selectedFile.name.toUpperCase()} FILE</span>
                     </button>
                   </div>
                 )}
               </div>
             ) : (activeInspectUrl || selectedFile.file_url) && ((activeInspectUrl || selectedFile.file_url)?.startsWith('data:image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(selectedFile.name)) ? (
-              /* IMAGE DOCUMENT VIEWER */
               <div className="space-y-4">
-                <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/[0.1] bg-slate-950 flex items-center justify-center max-h-[45vh]">
+                <div className="rounded-2xl overflow-hidden border border-forest-700 bg-forest-900 flex items-center justify-center max-h-[45vh]">
                   <img src={activeInspectUrl || selectedFile.file_url || ''} alt={selectedFile.name} className="max-h-[45vh] w-auto object-contain" />
                 </div>
 
@@ -1020,7 +991,7 @@ export default function VaultPage() {
                     <button
                       type="button"
                       onClick={() => window.open(activeInspectUrl, '_blank')}
-                      className="py-3 px-4 rounded-xl bg-cyber-cyan/15 border border-cyber-cyan/30 text-cyber-cyan font-black text-xs flex items-center justify-center gap-2 transition"
+                      className="py-3 min-h-[44px] px-4 rounded-xl bg-cloud/12 border border-cloud/35 text-cloud font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer"
                     >
                       <Eye className="w-4 h-4" />
                       <span>VIEW FULL IMAGE</span>
@@ -1031,7 +1002,7 @@ export default function VaultPage() {
                     <a
                       href={activeInspectUrl}
                       download={selectedFile.name}
-                      className="py-3 px-4 rounded-xl bg-cyber-cyan text-background font-black text-xs flex items-center justify-center gap-2 transition shadow-md"
+                      className="py-3 min-h-[44px] px-4 rounded-xl bg-cloud text-forest-950 font-black text-xs flex items-center justify-center gap-2 transition shadow-md"
                     >
                       <Download className="w-4 h-4" />
                       <span>DOWNLOAD IMAGE ({selectedFile.size})</span>
@@ -1040,31 +1011,30 @@ export default function VaultPage() {
                 </div>
 
                 {selectedFile.content && (
-                  <div className="p-4 rounded-2xl bg-slate-100 dark:bg-surface border border-slate-200 dark:border-white/[0.08] font-mono text-xs text-slate-800 dark:text-white/80 whitespace-pre-wrap">
+                  <div className="p-4 rounded-2xl bg-forest-900 border border-forest-700 font-mono text-xs text-forest-300 whitespace-pre-wrap">
                     {selectedFile.content}
                   </div>
                 )}
               </div>
             ) : (
-              /* DOCX / WORD / EXCEL / OTHER DOCUMENTS VIEWER */
               <div className="space-y-4">
-                <div className="p-6 rounded-2xl bg-slate-900 border border-cyber-cyan/30 text-center space-y-4">
-                  <div className="w-16 h-16 rounded-2xl bg-cyber-cyan/10 border border-cyber-cyan/30 flex items-center justify-center text-cyber-cyan mx-auto shadow-lg">
+                <div className="p-6 rounded-2xl bg-forest-900 border border-forest-700 text-center space-y-4">
+                  <div className="w-16 h-16 rounded-2xl bg-cloud/12 border border-cloud/35 flex items-center justify-center text-cloud mx-auto">
                     <FileText className="w-8 h-8" />
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cyber-cyan/20 text-cyber-cyan border border-cyber-cyan/30">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cloud/15 text-cloud border border-cloud/35">
                       {selectedFile.name.toUpperCase().endsWith('.DOCX') || selectedFile.name.toUpperCase().endsWith('.DOC') ? 'MICROSOFT WORD DOCUMENT' : selectedFile.name.toUpperCase().endsWith('.XLSX') ? 'EXCEL SPREADSHEET' : 'DOCUMENT FILE'}
                     </span>
-                    <h3 className="text-base font-black text-white">{selectedFile.name}</h3>
-                    <p className="text-xs text-white/60 font-mono">
+                    <h3 className="font-display text-base font-black text-foreground">{selectedFile.name}</h3>
+                    <p className="text-xs text-forest-400 font-mono">
                       Size: {selectedFile.size} • Category: {selectedFile.category}
                     </p>
                   </div>
 
                   {selectedFile.content && (
-                    <div className="p-4 rounded-xl bg-slate-950 border border-white/[0.08] font-mono text-xs text-slate-300 text-left whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto">
+                    <div className="p-4 rounded-xl bg-forest-950 border border-forest-700 font-mono text-xs text-forest-300 text-left whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto">
                       {selectedFile.content}
                     </div>
                   )}
@@ -1074,7 +1044,7 @@ export default function VaultPage() {
                       <button
                         type="button"
                         onClick={() => window.open(activeInspectUrl, '_blank')}
-                        className="py-3.5 px-4 rounded-2xl bg-cyber-cyan/20 border border-cyber-cyan/40 hover:bg-cyber-cyan/30 text-cyber-cyan font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 shadow-md"
+                        className="py-3.5 min-h-[48px] px-4 rounded-2xl bg-cloud/12 border border-cloud/35 hover:bg-cloud/20 text-cloud font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
                       >
                         <Eye className="w-4 h-4 shrink-0" />
                         <span>OPEN DOCUMENT IN APP</span>
@@ -1083,7 +1053,7 @@ export default function VaultPage() {
                       <a
                         href={activeInspectUrl}
                         download={selectedFile.name}
-                        className="py-3.5 px-4 rounded-2xl bg-cyber-cyan text-background hover:brightness-110 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 shadow-lg"
+                        className="py-3.5 min-h-[48px] px-4 rounded-2xl bg-cloud text-forest-950 hover:bg-cloud-bright font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg"
                       >
                         <Download className="w-4 h-4 shrink-0" />
                         <span>DOWNLOAD DOCUMENT ({selectedFile.size})</span>
@@ -1109,9 +1079,9 @@ export default function VaultPage() {
                       <button
                         type="button"
                         onClick={() => document.getElementById('resync-doc-input')?.click()}
-                        className="cyber-button-primary w-full py-3.5 rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-lg"
+                        className="cyber-button-primary w-full py-3.5 min-h-[48px] rounded-2xl text-xs font-black flex items-center justify-center gap-2"
                       >
-                        <Upload className="w-4 h-4 text-background" />
+                        <Upload className="w-4 h-4" />
                         <span>SELECT {selectedFile.name.toUpperCase()} FILE FROM DEVICE</span>
                       </button>
                     </div>
@@ -1120,10 +1090,10 @@ export default function VaultPage() {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3 border-t border-forest-700">
               <button
                 onClick={() => handleShareToWhatsApp(selectedFile)}
-                className="w-full sm:flex-1 min-h-[48px] py-3.5 rounded-2xl bg-cyber-emerald text-background font-black text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95 transition shadow-lg"
+                className="w-full sm:flex-1 min-h-[48px] py-3.5 rounded-2xl bg-emerald-400 text-forest-950 hover:brightness-110 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <Share2 className="w-4 h-4 shrink-0" />
                 <span>FORWARD TO WHATSAPP</span>
@@ -1131,12 +1101,11 @@ export default function VaultPage() {
 
               <button
                 onClick={() => setSelectedFile(null)}
-                className="w-full sm:w-auto px-8 min-h-[48px] py-3.5 rounded-2xl bg-slate-200 dark:bg-white/[0.08] hover:bg-slate-300 dark:hover:bg-white/[0.15] text-xs sm:text-sm font-black text-slate-800 dark:text-white transition active:scale-95"
+                className="w-full sm:w-auto px-8 min-h-[48px] py-3.5 rounded-2xl bg-forest-900 border border-forest-700 hover:border-cloud/50 text-xs sm:text-sm font-black text-foreground transition cursor-pointer"
               >
                 CLOSE
               </button>
             </div>
-
           </div>
         </div>
       )}
@@ -1144,31 +1113,30 @@ export default function VaultPage() {
       {/* UPLOAD FILE MODAL */}
       {uploadModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md pb-28 sm:pb-6">
-          <div className="relative w-full max-w-lg glass-panel rounded-3xl border border-white/[0.12] p-5 sm:p-8 shadow-2xl space-y-6 z-[105]">
-            
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/[0.08]">
+          <div className="relative w-full max-w-lg glass-panel rounded-3xl border border-forest-700 p-5 sm:p-8 shadow-2xl space-y-6 z-[105] bg-forest-950">
+            <div className="flex items-center justify-between pb-3 border-b border-forest-700">
               <div className="flex items-center gap-2">
-                <Upload className="w-5 h-5 text-cyber-cyan" />
-                <h3 className="font-black text-sm sm:text-base uppercase tracking-wider text-slate-900 dark:text-white">
+                <Upload className="w-5 h-5 text-cloud" />
+                <h3 className="font-display font-black text-sm sm:text-base uppercase tracking-wider text-foreground">
                   UPLOAD DOCUMENT TO VAULT
                 </h3>
               </div>
 
               <button
                 onClick={() => setUploadModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-200 dark:bg-white/[0.05] hover:bg-slate-300 dark:hover:bg-white/[0.1] text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition"
+                aria-label="Close modal"
+                className="w-9 h-9 rounded-xl bg-forest-900 border border-forest-700 text-forest-300 hover:text-cloud flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleUploadSubmit} className="space-y-4">
-              
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-700 dark:text-white/70 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-forest-300 uppercase tracking-wider">
                   Select PDF / Document / Image File
                 </label>
-                
+
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -1180,9 +1148,9 @@ export default function VaultPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full min-h-[52px] py-3.5 px-4 rounded-2xl bg-cyber-cyan/15 hover:bg-cyber-cyan/25 border-2 border-dashed border-cyber-cyan/40 text-cyber-cyan font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 transition active:scale-95 shadow-md text-center break-all"
+                  className="w-full min-h-[52px] py-3.5 px-4 rounded-2xl bg-cloud/12 hover:bg-cloud/20 border-2 border-dashed border-cloud/45 text-cloud font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 transition text-center break-all cursor-pointer"
                 >
-                  <Upload className="w-5 h-5 shrink-0 text-cyber-cyan" />
+                  <Upload className="w-5 h-5 shrink-0" />
                   <span className="truncate">{selectedUploadFile ? selectedUploadFile.name : 'BROWSE & CHOOSE FILE FROM DEVICE'}</span>
                 </button>
               </div>
@@ -1190,41 +1158,41 @@ export default function VaultPage() {
               {selectedUploadFile && (
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-white/70 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1">
                       Document Title
                     </label>
                     <input
                       type="text"
                       value={customFileName}
                       onChange={(e) => setCustomFileName(e.target.value)}
-                      className="w-full bg-slate-100 dark:bg-surface-card border border-slate-200 dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyber-cyan transition font-bold"
+                      className="w-full forest-input rounded-xl px-3.5 py-2.5 text-xs font-bold"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-white/70 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1">
                       Select Locker Category
                     </label>
                     <select
                       value={targetCategory}
                       onChange={(e: any) => setTargetCategory(e.target.value)}
-                      className="w-full bg-slate-100 dark:bg-surface-card border border-slate-200 dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyber-cyan transition font-bold"
+                      className="w-full forest-input rounded-xl px-3.5 py-2.5 text-xs font-bold"
                     >
-                      <option value="TIMETABLE">TIMETABLE</option>
-                      <option value="ACADEMICS">ACADEMICS</option>
-                      <option value="NOTES">NOTES</option>
-                      <option value="OTHERS">OTHERS</option>
+                      <option value="TIMETABLE" className="bg-forest-950 text-foreground">TIMETABLE</option>
+                      <option value="ACADEMICS" className="bg-forest-950 text-foreground">ACADEMICS</option>
+                      <option value="NOTES" className="bg-forest-950 text-foreground">NOTES</option>
+                      <option value="OTHERS" className="bg-forest-950 text-foreground">OTHERS</option>
                     </select>
                   </div>
                 </div>
               )}
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-white/[0.08]">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-forest-700">
                 <button
                   type="button"
                   onClick={() => setUploadModalOpen(false)}
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-200 dark:bg-white/[0.05] text-xs font-bold text-slate-700 dark:text-white/70 min-h-[44px]"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-forest-900 border border-forest-700 text-xs font-bold text-forest-300 min-h-[44px] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1234,13 +1202,11 @@ export default function VaultPage() {
                   disabled={uploading || !selectedUploadFile}
                   className="w-full sm:w-auto cyber-button-primary px-6 py-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 disabled:opacity-40 min-h-[44px]"
                 >
-                  {uploading ? <Loader2 className="w-4 h-4 animate-spin text-background" /> : <HardDrive className="w-4 h-4 text-background" />}
+                  {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <HardDrive className="w-4 h-4" />}
                   <span>{uploading ? 'SAVING...' : 'SAVE TO VAULT'}</span>
                 </button>
               </div>
-
             </form>
-
           </div>
         </div>
       )}
@@ -1248,28 +1214,27 @@ export default function VaultPage() {
       {/* QUICK NOTE CREATOR MODAL */}
       {noteModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md pb-24 sm:pb-4">
-          <div className="relative w-full max-w-lg glass-panel rounded-3xl border border-white/[0.12] p-5 sm:p-8 shadow-2xl space-y-6 z-[105]">
-            
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/[0.08]">
+          <div className="relative w-full max-w-lg glass-panel rounded-3xl border border-forest-700 p-5 sm:p-8 shadow-2xl space-y-6 z-[105] bg-forest-950">
+            <div className="flex items-center justify-between pb-3 border-b border-forest-700">
               <div className="flex items-center gap-2">
-                <StickyNote className="w-5 h-5 text-cyber-violet" />
-                <h3 className="font-black text-base uppercase tracking-wider text-slate-900 dark:text-white">
+                <StickyNote className="w-5 h-5 text-cloud" />
+                <h3 className="font-display font-black text-base uppercase tracking-wider text-foreground">
                   CREATE STUDY NOTE
                 </h3>
               </div>
 
               <button
                 onClick={() => setNoteModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-200 dark:bg-white/[0.05] hover:bg-slate-300 dark:hover:bg-white/[0.1] text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition"
+                aria-label="Close modal"
+                className="w-9 h-9 rounded-xl bg-forest-900 border border-forest-700 text-forest-300 hover:text-cloud flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleSaveQuickNote} className="space-y-4">
-              
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-white/70 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1">
                   Note Title
                 </label>
                 <input
@@ -1277,29 +1242,29 @@ export default function VaultPage() {
                   value={noteTitle}
                   onChange={(e) => setNoteTitle(e.target.value)}
                   placeholder="e.g. Physics Formulas Unit 3, Exam Reminders..."
-                  className="w-full bg-slate-100 dark:bg-surface-card border border-slate-200 dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyber-violet transition font-bold"
+                  className="w-full forest-input rounded-xl px-3.5 py-2.5 text-xs font-bold"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-white/70 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1">
                   Select Locker Category
                 </label>
                 <select
                   value={noteCategory}
                   onChange={(e: any) => setNoteCategory(e.target.value)}
-                  className="w-full bg-slate-100 dark:bg-surface-card border border-slate-200 dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyber-violet transition font-bold"
+                  className="w-full forest-input rounded-xl px-3.5 py-2.5 text-xs font-bold"
                 >
-                  <option value="NOTES">NOTES</option>
-                  <option value="ACADEMICS">ACADEMICS</option>
-                  <option value="TIMETABLE">TIMETABLE</option>
-                  <option value="OTHERS">OTHERS</option>
+                  <option value="NOTES" className="bg-forest-950 text-foreground">NOTES</option>
+                  <option value="ACADEMICS" className="bg-forest-950 text-foreground">ACADEMICS</option>
+                  <option value="TIMETABLE" className="bg-forest-950 text-foreground">TIMETABLE</option>
+                  <option value="OTHERS" className="bg-forest-950 text-foreground">OTHERS</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-white/70 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1">
                   Note Body Content
                 </label>
                 <textarea
@@ -1307,16 +1272,16 @@ export default function VaultPage() {
                   onChange={(e) => setNoteContent(e.target.value)}
                   rows={5}
                   placeholder="Write your study notes, assignment points, or formulas here..."
-                  className="w-full bg-slate-100 dark:bg-surface-card border border-slate-200 dark:border-white/[0.1] rounded-xl p-3.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-cyber-violet transition font-mono leading-relaxed"
+                  className="w-full forest-input rounded-xl p-3.5 text-xs font-mono leading-relaxed"
                   required
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-white/[0.08]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-forest-700">
                 <button
                   type="button"
                   onClick={() => setNoteModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-white/[0.05] text-xs font-bold text-slate-700 dark:text-white/70"
+                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-forest-900 border border-forest-700 text-xs font-bold text-forest-300 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1324,19 +1289,16 @@ export default function VaultPage() {
                 <button
                   type="submit"
                   disabled={savingNote || !noteTitle.trim() || !noteContent.trim()}
-                  className="py-2.5 px-6 rounded-xl bg-cyber-violet hover:bg-cyber-violet/90 text-white font-black text-xs uppercase tracking-wider flex items-center gap-2 disabled:opacity-40 shadow-lg transition"
+                  className="cyber-button-primary py-2.5 min-h-[44px] px-6 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 disabled:opacity-40"
                 >
-                  {savingNote ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <StickyNote className="w-4 h-4 text-white" />}
+                  {savingNote ? <Loader2 className="w-4 h-4 animate-spin" /> : <StickyNote className="w-4 h-4" />}
                   <span>{savingNote ? 'SAVING...' : 'SAVE NOTE TO LOCKER'}</span>
                 </button>
               </div>
-
             </form>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }
