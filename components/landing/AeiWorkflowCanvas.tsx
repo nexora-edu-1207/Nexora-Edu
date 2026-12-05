@@ -3,496 +3,656 @@
 import React, { useEffect, useState } from 'react';
 import {
   Activity,
-  Award,
+  ArrowLeftRight,
+  Building2,
+  Calendar,
   CheckCircle2,
   Compass,
   Cpu,
   GitBranch,
   Layers,
-  Map,
   Play,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Target,
   Terminal,
   TrendingUp,
   UserCheck,
   Zap,
 } from 'lucide-react';
-import { SlidingTabs } from '@/components/ui/SlidingTabs';
+import { ResponsiveStage } from '@/components/ui/ResponsiveStage';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
-type SequenceId = 'intake' | 'decision' | 'execution' | 'loop';
+type BridgeFocus = 'personal' | 'aei' | 'campus';
 
-interface EngineNode {
+type IntelligenceStageId =
+  | 'foundation'
+  | 'decision'
+  | 'planning'
+  | 'development'
+  | 'continuous';
+
+interface AppliedIntelligence {
   id: string;
   name: string;
-  role: string;
-  sequence: SequenceId;
+  capabilityRole: string;
   command: string;
-  output: string;
+  appliedOutput: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const ENGINE_NODES: EngineNode[] = [
-  // Sequence 1: Intake & Validation
+interface WorkflowStage {
+  order: number;
+  id: IntelligenceStageId;
+  title: string;
+  roleTag: string;
+  summary: string;
+  cmd: string;
+  icon: React.ComponentType<{ className?: string }>;
+  intelligences: AppliedIntelligence[];
+}
+
+const WORKFLOW_STAGES: WorkflowStage[] = [
   {
-    id: 'context',
-    name: 'Context Engine',
-    role: 'LEARNER PROFILE',
-    sequence: 'intake',
-    command: 'aei context --parse academics skills constraints',
-    output: 'Captured marks, study stage, goals & Skills Zone baseline.',
-    icon: Layers,
-  },
-  {
-    id: 'trust',
-    name: 'Trust Engine',
-    role: 'DATA VERIFICATION',
-    sequence: 'intake',
-    command: 'aei trust --verify credentials institutions',
-    output: 'Cross-checked official cutoffs, accreditations & fee sources.',
+    order: 1,
+    id: 'foundation',
+    title: 'Foundation',
+    roleTag: 'GROUND TRUTH',
+    summary: 'Profile state, verified cutoffs & eligibility gates.',
+    cmd: 'aei.foundation --lock-truth --verify-eligibility',
     icon: ShieldCheck,
+    intelligences: [
+      {
+        id: 'profile-intel',
+        name: 'Profile Intelligence',
+        capabilityRole: 'STATE CAPTURE',
+        command: 'parse --marks --stream --pace',
+        appliedOutput: 'Normalized academic scores, stream constraints & personal baseline.',
+        icon: Layers,
+      },
+      {
+        id: 'verification-intel',
+        name: 'Ground-Truth Intelligence',
+        capabilityRole: 'SOURCE AUDIT',
+        command: 'verify --official-cutoffs --fees',
+        appliedOutput: 'Audited official admission rules, cutoffs & institutional policies.',
+        icon: ShieldCheck,
+      },
+      {
+        id: 'eligibility-intel',
+        name: 'Eligibility Intelligence',
+        capabilityRole: 'GATE CHECK',
+        command: 'filter --subject-gates --quotas',
+        appliedOutput: 'Confirmed qualifying pathways and eliminated invalid assumptions.',
+        icon: UserCheck,
+      },
+    ],
   },
   {
-    id: 'eligibility',
-    name: 'Eligibility Engine',
-    role: 'RULE GATEKEEPER',
-    sequence: 'intake',
-    command: 'aei eligibility --check streams cutoffs quotas',
-    output: 'Filtered qualified streams & exact entrance thresholds.',
-    icon: UserCheck,
-  },
-  // Sequence 2: Decision & Graph
-  {
-    id: 'pathgraph',
-    name: 'PathGraph Engine',
-    role: 'ROUTE TOPOLOGY',
-    sequence: 'decision',
-    command: 'aei pathgraph --map academic-career-edges',
-    output: 'Built weighted multi-hop routes across degree & skill paths.',
-    icon: GitBranch,
-  },
-  {
-    id: 'choice',
-    name: 'Choice Engine',
-    role: 'FIT RANKING',
-    sequence: 'decision',
-    command: 'aei choice --rank fit-roi-clarity',
-    output: 'Scored optimal branches matching aptitude & market demand.',
+    order: 2,
+    id: 'decision',
+    title: 'Decision Intelligence',
+    roleTag: 'TRADE-OFFS',
+    summary: 'Route graph solving, fit scoring & Plan-B backups.',
+    cmd: 'aei.decision --solve-graph --simulate-plan-b',
     icon: Compass,
+    intelligences: [
+      {
+        id: 'pathway-intel',
+        name: 'Pathway Graph Intelligence',
+        capabilityRole: 'ROUTE TOPOLOGY',
+        command: 'map --degrees --diplomas --laterals',
+        appliedOutput: 'Connected primary degrees with verified lateral and backup edges.',
+        icon: GitBranch,
+      },
+      {
+        id: 'fit-scoring-intel',
+        name: 'Trade-off Scoring Intelligence',
+        capabilityRole: 'FIT & ROI',
+        command: 'score --aptitude --cost --scope',
+        appliedOutput: 'Ranked tracks by strength alignment, affordability & career clarity.',
+        icon: Compass,
+      },
+      {
+        id: 'scenario-intel',
+        name: 'What-If Simulation Intelligence',
+        capabilityRole: 'RISK MODELING',
+        command: 'simulate --rank-shift --fallbacks',
+        appliedOutput: 'Stress-tested cutoff shifts to safeguard reliable fallback branches.',
+        icon: Activity,
+      },
+    ],
   },
   {
-    id: 'whatif',
-    name: 'What-If Engine',
-    role: 'SCENARIO SIMULATOR',
-    sequence: 'decision',
-    command: 'aei whatif --simulate rank-shift budget-change',
-    output: 'Stress-tested Plan A & fallback branches under rank variance.',
-    icon: Activity,
+    order: 3,
+    id: 'planning',
+    title: 'Planning Intelligence',
+    roleTag: 'EXECUTION',
+    summary: 'Milestones, deadline windows & weekly cadence.',
+    cmd: 'aei.planning --sequence-milestones --sync-windows',
+    icon: Target,
+    intelligences: [
+      {
+        id: 'milestone-intel',
+        name: 'Milestone Sequencing Intelligence',
+        capabilityRole: 'ROADMAP GATES',
+        command: 'sequence --exam-goals --monthly-targets',
+        appliedOutput: 'Converted long-term admission goals into ordered weekly checkpoints.',
+        icon: Target,
+      },
+      {
+        id: 'window-intel',
+        name: 'Window Timing Intelligence',
+        capabilityRole: 'DEADLINES',
+        command: 'sync --applications --counseling',
+        appliedOutput: 'Aligned exam dates, registration forms & scholarship cutoffs cleanly.',
+        icon: Calendar,
+      },
+      {
+        id: 'cadence-intel',
+        name: 'Workload Cadence Intelligence',
+        capabilityRole: 'WEEKLY PACE',
+        command: 'balance --syllabus --prep-hours',
+        appliedOutput: 'Structured sustainable weekly hours across classes & test preparation.',
+        icon: Layers,
+      },
+    ],
   },
-  // Sequence 3: Execution & Readiness
   {
-    id: 'roadmap',
-    name: 'Roadmap Engine',
-    role: 'ACTION TIMELINE',
-    sequence: 'execution',
-    command: 'aei roadmap --build milestones weekly',
-    output: 'Generated step-by-step academic + Skills Zone sprints.',
-    icon: Map,
-  },
-  {
-    id: 'skillgap',
-    name: 'SkillGap Engine',
-    role: 'SKILLS ZONE SYNC',
-    sequence: 'execution',
-    command: 'aei skillgap --audit syllabus-vs-industry',
-    output: 'Identified out-of-the-box technical & project skill gaps.',
+    order: 4,
+    id: 'development',
+    title: 'Development Intelligence',
+    roleTag: 'SKILLS ZONE',
+    summary: 'Skill-gap analysis, real projects & opportunities.',
+    cmd: 'aei.development --sync-skills-zone --match-labs',
     icon: Cpu,
+    intelligences: [
+      {
+        id: 'skill-diagnostic-intel',
+        name: 'Skill-Gap Intelligence',
+        capabilityRole: 'CAPABILITY AUDIT',
+        command: 'audit --syllabus-vs-industry',
+        appliedOutput: 'Identified practical gaps missing between academic theory & field.',
+        icon: Cpu,
+      },
+      {
+        id: 'skills-zone-intel',
+        name: 'Skills Zone Intelligence',
+        capabilityRole: 'OUT-OF-THE-BOX BUILDS',
+        command: 'launch --applied-tracks --portfolio',
+        appliedOutput: 'Paired study schedules with out-of-the-box Skills Zone project tracks.',
+        icon: Sparkles,
+      },
+      {
+        id: 'opportunity-intel',
+        name: 'Opportunity Intelligence',
+        capabilityRole: 'LABS & GRANTS',
+        command: 'match --fellowships --competitions',
+        appliedOutput: 'Matched completed builds to scholarships, labs & fellowships.',
+        icon: TrendingUp,
+      },
+    ],
   },
   {
-    id: 'opportunity',
-    name: 'Opportunity Engine',
-    role: 'SCHOLARSHIPS & LABS',
-    sequence: 'execution',
-    command: 'aei opportunity --match internships hackathons',
-    output: 'Matched live fellowships, competitions & admissions alerts.',
-    icon: Sparkles,
-  },
-  // Sequence 4: Continuous Loops
-  {
-    id: 'mentor',
-    name: 'Mentor Engine',
-    role: 'AI GUIDANCE LOOP',
-    sequence: 'loop',
-    command: 'aei mentor --advise daily-checkins',
-    output: 'Calibrated contextual Q&A, study nudges & blocker fixes.',
-    icon: Zap,
-  },
-  {
-    id: 'growth',
-    name: 'Growth Engine',
-    role: 'READINESS DELTA',
-    sequence: 'loop',
-    command: 'aei growth --track velocity portfolio',
-    output: 'Measured weekly progress across academics & Skills Zone.',
-    icon: TrendingUp,
-  },
-  {
-    id: 'quality',
-    name: 'Quality Engine',
-    role: 'OUTCOME AUDITOR',
-    sequence: 'loop',
-    command: 'aei quality --audit recommendation-precision',
-    output: 'Continuously validated guidance accuracy with zero guesswork.',
-    icon: Award,
+    order: 5,
+    id: 'continuous',
+    title: 'Continuous Intelligence',
+    roleTag: 'ADAPTIVE LOOP',
+    summary: 'Mentor feedback, readiness delta & recalibration.',
+    cmd: 'aei.continuous --mentor-loop --recalibrate',
+    icon: RefreshCw,
+    intelligences: [
+      {
+        id: 'mentor-intel',
+        name: 'Contextual Mentor Intelligence',
+        capabilityRole: 'GUIDED NUDGES',
+        command: 'guide --doubts --weekly-checkins',
+        appliedOutput: 'Delivered stage-aware guidance and immediate blocker resolution.',
+        icon: Zap,
+      },
+      {
+        id: 'telemetry-intel',
+        name: 'Readiness Momentum Intelligence',
+        capabilityRole: 'LIVE TELEMETRY',
+        command: 'track --exam-delta --skills-velocity',
+        appliedOutput: 'Measured weekly compounding readiness across academics & Skills Zone.',
+        icon: TrendingUp,
+      },
+      {
+        id: 'recalibration-intel',
+        name: 'Adaptive Recalibration Intelligence',
+        capabilityRole: 'SELF-CORRECTION',
+        command: 'rebalance --new-scores --updated-goals',
+        appliedOutput: 'Recalibrated pathway weights live as scores and interests evolve.',
+        icon: RefreshCw,
+      },
+    ],
   },
 ];
 
-const SEQUENCE_META: Record<SequenceId, { label: string; title: string; cmd: string }> = {
-  intake: {
-    label: '01 · Intake',
-    title: 'Context → Trust → Eligibility',
-    cmd: 'nexora run --seq=01-intake-validation',
-  },
-  decision: {
-    label: '02 · Graph',
-    title: 'PathGraph → Choice → What-If',
-    cmd: 'nexora run --seq=02-decision-simulation',
-  },
-  execution: {
-    label: '03 · Build',
-    title: 'Roadmap → SkillGap → Opportunity',
-    cmd: 'nexora run --seq=03-execution-skills-zone',
-  },
-  loop: {
-    label: '04 · Adapt',
-    title: 'Mentor → Growth → Quality',
-    cmd: 'nexora run --seq=04-adaptive-feedback',
-  },
-};
-
-const SEQUENCE_ORDER: SequenceId[] = ['intake', 'decision', 'execution', 'loop'];
+// Connector gap mid-ranges inside SVG viewBox 880 x 182 (5 cards of 152px separated by 4 gaps of 30px)
+const CONNECTOR_GAPS = [
+  { x1: 154, x2: 179 },
+  { x1: 336, x2: 361 },
+  { x1: 518, x2: 543 },
+  { x1: 700, x2: 725 },
+];
 
 /**
- * Interactive workflow canvas representing Nexora's 12 AEI Engines in an Apple Command-Prompt style.
+ * Connected Personal <-> AEI <-> Campus Bridge directly above the 5-Stage Main AEI Workflow.
+ * All 5 Intelligence Stages (Foundation -> Decision -> Planning -> Development -> Continuous)
+ * form the primary animated pipeline, revealing stage-specific applied intelligences beneath.
  */
 export function AeiWorkflowCanvas() {
-  const [activeSeq, setActiveSeq] = useState<SequenceId>('intake');
-  const [selectedNodeId, setSelectedNodeId] = useState<string>('context');
-  const [isRunning, setIsRunning] = useState(false);
-  const [executedCount, setExecutedCount] = useState(3);
-  const [zoom, setZoom] = useState(100);
+  const [bridgeFocus, setBridgeFocus] = useState<BridgeFocus>('aei');
+  const [activeOrder, setActiveOrder] = useState<number>(1);
+  const [isRunning, setIsRunning] = useState<boolean>(false);
 
-  const visibleNodes = ENGINE_NODES.filter((n) => n.sequence === activeSeq);
-  const selectedNode =
-    ENGINE_NODES.find((n) => n.id === selectedNodeId) || visibleNodes[0];
+  const activeStage =
+    WORKFLOW_STAGES.find((s) => s.order === activeOrder) || WORKFLOW_STAGES[0];
 
-  const handleSequenceChange = (seqId: SequenceId) => {
-    setActiveSeq(seqId);
-    const first = ENGINE_NODES.find((n) => n.sequence === seqId);
-    if (first) setSelectedNodeId(first.id);
-    setExecutedCount(3);
-    setIsRunning(false);
+  const handleTriggerFlow = () => {
+    if (isRunning) return;
+    setActiveOrder(1);
+    setIsRunning(true);
   };
 
-  const handleRunSequence = () => {
-    if (isRunning) return;
-    setIsRunning(true);
-    setExecutedCount(0);
+  const handleReset = () => {
+    setIsRunning(false);
+    setActiveOrder(1);
   };
 
   useEffect(() => {
     if (!isRunning) return;
-    if (executedCount >= visibleNodes.length) {
-      const doneTimer = setTimeout(() => setIsRunning(false), 350);
-      return () => clearTimeout(doneTimer);
+    if (activeOrder >= 5) {
+      const done = setTimeout(() => setIsRunning(false), 1100);
+      return () => clearTimeout(done);
     }
 
     const timer = setTimeout(() => {
-      const nextCount = executedCount + 1;
-      setExecutedCount(nextCount);
-      const activeNode = visibleNodes[nextCount - 1];
-      if (activeNode) setSelectedNodeId(activeNode.id);
-    }, 520);
+      setActiveOrder((prev) => prev + 1);
+    }, 1500);
 
     return () => clearTimeout(timer);
-  }, [isRunning, executedCount, visibleNodes]);
+  }, [isRunning, activeOrder]);
 
   return (
-    <section id="aei-pillars" className="relative px-4 sm:px-6 lg:px-8 py-20 border-t border-forest-800/70">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-900 border border-forest-700 font-mono text-[10px] font-bold uppercase tracking-widest text-cloud">
-              <Terminal className="w-3.5 h-3.5" />
-              <span>AEI ARCHITECTURE · 12 ENGINES IN SEQUENCE</span>
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-foreground leading-tight">
-              Every guidance engine wired as an executable workflow.
-            </h2>
-            <p className="text-sm sm:text-base text-forest-300 leading-relaxed">
-              Explore all 12 Adaptive Educational Intelligence engines organized across four sequences — click any node or hit Run to trace live command execution.
-            </p>
-          </div>
+    <section className="relative px-4 sm:px-6 lg:px-8 py-24 overflow-hidden section-elevated-forest">
+      <div className="section-elevation-glow" aria-hidden="true" />
+      <div className="relative z-10 max-w-7xl mx-auto space-y-20">
+        {/* ─── PART 1: CONNECTED PERSONAL <-> AEI <-> CAMPUS BRIDGE ─── */}
+        <div id="journey" className="scroll-mt-24 space-y-10">
+          <ScrollReveal>
+            <div className="text-center max-w-3xl mx-auto space-y-3">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-900 border border-forest-700 font-mono text-[10px] font-bold uppercase tracking-widest text-cloud">
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span>THE CONNECTED AEI BRIDGE</span>
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-foreground leading-tight">
+                Personal, AEI &amp; Campus in one living bridge.
+              </h2>
+              <p className="text-sm sm:text-base text-forest-300 leading-relaxed">
+                Nexora bridges every individual learner in Nexora Personal directly through Adaptive Educational Intelligence into Campus readiness.
+              </p>
+            </div>
+          </ScrollReveal>
 
-          <div className="lg:max-w-xl w-full">
-            <SlidingTabs
-              ariaLabel="AEI Engine Sequences"
-              layout="scroll"
-              variant="cloud"
-              rounded="xl"
-              size="md"
-              value={activeSeq}
-              onChange={(id) => handleSequenceChange(id as SequenceId)}
-              itemClassName="font-mono text-[11px]"
-              items={SEQUENCE_ORDER.map((seq) => ({
-                id: seq,
-                label: SEQUENCE_META[seq].label,
-              }))}
-            />
-          </div>
+          <ScrollReveal delay={100}>
+            <ResponsiveStage designWidth={840} fillWidth>
+              <div className="w-[840px] rounded-3xl border border-forest-700 bg-forest-950/90 p-6 sm:p-7 shadow-xl">
+                <div className="grid grid-cols-11 gap-4 items-center">
+                  <button
+                    type="button"
+                    onClick={() => setBridgeFocus('personal')}
+                    className={`col-span-3 rounded-2xl p-5 text-left border transition-all duration-300 cursor-pointer ${
+                      bridgeFocus === 'personal'
+                        ? 'bg-forest-850 border-cloud shadow-[0_0_0_1px_rgba(244,247,245,0.22)] -translate-y-0.5'
+                        : 'bg-forest-900/90 border-forest-700 hover:border-cloud/45'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-forest-950 border border-forest-700 text-cloud">
+                        PERSONAL
+                      </span>
+                      <UserCheck className="w-4 h-4 text-cloud" />
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-foreground">
+                      Nexora Personal
+                    </h3>
+                    <p className="text-xs text-forest-300 mt-1">
+                      Student context, pathgraph, Skills Zone &amp; portfolio readiness.
+                    </p>
+                  </button>
+
+                  <div className="flex col-span-1 items-center justify-center relative" aria-hidden="true">
+                    <div className="w-full h-[2px] bg-gradient-to-r from-forest-700 via-cloud/80 to-forest-700 relative overflow-hidden rounded-full">
+                      <div className="absolute inset-y-0 w-6 bg-cloud blur-[1px] animate-[pulse_1.6s_ease-in-out_infinite] left-1/3" />
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setBridgeFocus('aei')}
+                    className={`col-span-3 rounded-2xl p-5 text-left border transition-all duration-300 cursor-pointer ${
+                      bridgeFocus === 'aei'
+                        ? 'bg-cloud text-forest-950 border-cloud shadow-lg -translate-y-0.5'
+                        : 'bg-forest-900 border-cloud/40 text-foreground hover:border-cloud'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-forest-950 text-cloud border border-forest-700">
+                        AEI CORE
+                      </span>
+                      <Cpu className="w-4 h-4" />
+                    </div>
+                    <h3 className="font-display text-lg font-semibold">Powered By AEI</h3>
+                    <p
+                      className={`text-xs mt-1 ${
+                        bridgeFocus === 'aei' ? 'text-forest-800 font-medium' : 'text-forest-300'
+                      }`}
+                    >
+                      Real-time eligibility, trust, skills sync &amp; recommendation calibration.
+                    </p>
+                  </button>
+
+                  <div className="flex col-span-1 items-center justify-center relative" aria-hidden="true">
+                    <div className="w-full h-[2px] bg-gradient-to-r from-forest-700 via-cloud/80 to-forest-700 relative overflow-hidden rounded-full">
+                      <div className="absolute inset-y-0 w-6 bg-cloud blur-[1px] animate-[pulse_1.6s_ease-in-out_infinite] left-1/2" />
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setBridgeFocus('campus')}
+                    className={`col-span-3 rounded-2xl p-5 text-left border transition-all duration-300 cursor-pointer ${
+                      bridgeFocus === 'campus'
+                        ? 'bg-forest-850 border-cloud shadow-[0_0_0_1px_rgba(244,247,245,0.22)] -translate-y-0.5'
+                        : 'bg-forest-900/90 border-forest-700 hover:border-cloud/45'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-forest-950 border border-forest-700 text-cloud">
+                        CAMPUS
+                      </span>
+                      <Building2 className="w-4 h-4 text-cloud" />
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-foreground">
+                      Nexora Campus
+                    </h3>
+                    <p className="text-xs text-forest-300 mt-1">
+                      Institutional readiness, cohort mapping &amp; outcomes pipeline.
+                    </p>
+                  </button>
+                </div>
+              </div>
+            </ResponsiveStage>
+          </ScrollReveal>
         </div>
 
-        {/* Apple Command-Prompt Workflow Canvas Window */}
-        <div className="rounded-3xl border border-forest-700/90 bg-forest-950 shadow-[0_24px_70px_rgba(0,0,0,0.75)] overflow-hidden">
-          {/* macOS Terminal Top Window Bar */}
-          <div className="px-4 sm:px-6 py-3.5 bg-forest-900/95 border-b border-forest-800 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-4">
-              {/* macOS Traffic Lights */}
-              <div className="flex items-center gap-2" aria-hidden="true">
-                <span className="w-3 h-3 rounded-full bg-[#FF5F57] inline-block" />
-                <span className="w-3 h-3 rounded-full bg-[#FEBC2E] inline-block" />
-                <span className="w-3 h-3 rounded-full bg-[#28C840] inline-block" />
-              </div>
-
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-lg bg-forest-950 border border-forest-800 font-mono text-[11px] text-forest-300">
-                <span className="text-cloud">$</span>
-                <span>{SEQUENCE_META[activeSeq].cmd}</span>
-              </div>
+        {/* ─── PART 2: 5-LAYER MAIN AEI INTELLIGENCE WORKFLOW (FULL SCREEN RATIO) ─── */}
+        <div id="aei-pillars" className="scroll-mt-20 min-h-[calc(100dvh-5rem)] flex flex-col justify-center space-y-6">
+          <ScrollReveal>
+            <div className="space-y-2.5 max-w-3xl">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-900 border border-forest-700 font-mono text-[10px] font-bold uppercase tracking-widest text-cloud">
+                <Terminal className="w-3.5 h-3.5" />
+                <span>AEI WORKFLOW · 5 CORE INTELLIGENCE LAYERS</span>
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-foreground leading-tight">
+                Five intelligence layers moving together as one clear flow.
+              </h2>
+              <p className="text-sm sm:text-base text-forest-300 leading-relaxed">
+                From Ground-Truth Foundation to Continuous adaptation — click any stage or trigger the workflow to watch each stage apply its specialized intelligences in order.
+              </p>
             </div>
+          </ScrollReveal>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleRunSequence}
-                disabled={isRunning}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cloud text-forest-950 font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-cloud-bright disabled:opacity-60 transition cursor-pointer"
-              >
-                <Play className="w-3 h-3 fill-current" />
-                <span>{isRunning ? 'Running...' : 'Trigger'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSequenceChange(activeSeq)}
-                aria-label="Reset workflow view"
-                className="w-8 h-8 rounded-xl bg-forest-950 border border-forest-700 hover:border-cloud/45 text-forest-300 hover:text-cloud flex items-center justify-center transition cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
+          {/* Main Terminal Workflow Canvas Window (Scales Full-Width Proportionally) */}
+          <ScrollReveal delay={120}>
+            <ResponsiveStage designWidth={960} fillWidth>
+              <div className="w-[960px] rounded-3xl border border-forest-700/90 bg-forest-950 shadow-[0_24px_70px_rgba(0,0,0,0.78)] overflow-hidden">
+                {/* macOS Terminal Top Window Bar */}
+                <div className="px-6 py-3 bg-forest-900/95 border-b border-forest-800 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2" aria-hidden="true">
+                      <span className="w-3 h-3 rounded-full bg-[#FF5F57] inline-block" />
+                      <span className="w-3 h-3 rounded-full bg-[#FEBC2E] inline-block" />
+                      <span className="w-3 h-3 rounded-full bg-[#28C840] inline-block" />
+                    </div>
 
-          {/* Dotted Canvas Body */}
-          <div className="relative p-5 sm:p-8 lg:p-10 auth-dotted-grid-bg min-h-[420px] flex flex-col justify-between gap-8">
-            {/* Connected Node Flow Architecture */}
-            <div
-              className="transition-transform duration-200 origin-center"
-              style={{ transform: `scale(${zoom / 100})` }}
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                {/* Left Input Trigger Node */}
-                <div className="lg:col-span-3">
-                  <div className="rounded-2xl border border-forest-700 bg-forest-900/95 p-4 shadow-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cloud">
-                        <Terminal className="w-3.5 h-3.5" />
-                        Input Trigger
-                      </span>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <div
+                      key={activeStage.id}
+                      className="flex items-center gap-2 px-3 py-1 rounded-lg bg-forest-950 border border-forest-800 font-mono text-[11px] text-forest-300 aei-phase-fade"
+                    >
+                      <span className="text-cloud">$</span>
+                      <span>{activeStage.cmd}</span>
                     </div>
-                    <div className="font-display text-sm font-semibold text-foreground">
-                      Learner Prompt
-                    </div>
-                    <div className="font-mono text-[11px] text-forest-400 mt-1 truncate">
-                      {SEQUENCE_META[activeSeq].title}
-                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleTriggerFlow}
+                      disabled={isRunning}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-cloud text-forest-950 font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-cloud-bright disabled:opacity-60 transition cursor-pointer"
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>{isRunning ? 'Tracing Flow...' : 'Run Workflow'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      aria-label="Reset 5-layer workflow"
+                      className="w-8 h-8 rounded-xl bg-forest-950 border border-forest-700 hover:border-cloud/45 text-forest-300 hover:text-cloud flex items-center justify-center transition cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Dashed Connector Arrow (Desktop) */}
-                <div className="hidden lg:flex lg:col-span-1 items-center justify-center" aria-hidden="true">
-                  <div className="w-full flex items-center">
-                    <div className="w-2 h-2 rounded-full border border-cloud/70 bg-forest-950 shrink-0" />
-                    <div className="flex-1 h-px border-t border-dashed border-cloud/45" />
-                    <div className="w-2 h-2 rounded-full bg-cloud shrink-0" />
-                  </div>
-                </div>
-
-                {/* Center / Branched Engine Nodes (3 Nodes in active Sequence) */}
-                <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {visibleNodes.map((node, index) => {
-                    const Icon = node.icon;
-                    const isSelected = selectedNode.id === node.id;
-                    const isCompleted = index < executedCount;
-                    const isCurrentlyRunning = isRunning && index === executedCount;
-
-                    return (
-                      <button
-                        key={node.id}
-                        type="button"
-                        onClick={() => setSelectedNodeId(node.id)}
-                        className={`relative rounded-2xl p-4 text-left transition-all duration-200 cursor-pointer border ${
-                          isSelected
-                            ? 'bg-forest-850 border-cloud/80 shadow-[0_0_0_1px_rgba(244,247,245,0.25)] -translate-y-0.5'
-                            : 'bg-forest-900/95 border-forest-700 hover:border-cloud/45'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <div className="w-8 h-8 rounded-xl bg-forest-950 border border-forest-700 flex items-center justify-center text-cloud">
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          {isCurrentlyRunning ? (
-                            <span className="font-mono text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-cloud text-forest-950 animate-pulse">
-                              EXEC
-                            </span>
-                          ) : (
-                            <CheckCircle2
-                              className={`w-4 h-4 transition-colors ${
-                                isCompleted ? 'text-emerald-400' : 'text-forest-600'
-                              }`}
+                {/* Dotted Workflow Canvas */}
+                <div className="p-6 auth-dotted-grid-bg space-y-5">
+                  {/* PRIMARY 5-STAGE WORKFLOW TOPOLOGY: 01 -> 02 -> 03 -> 04 -> 05 */}
+                  <div className="relative w-[880px] mx-auto">
+                    {/* Crisp SVG Directional Arrows Connecting Stages 1 -> 2 -> 3 -> 4 -> 5 */}
+                    <svg
+                      viewBox="0 0 880 164"
+                      className="absolute inset-0 w-full h-full pointer-events-none"
+                      aria-hidden="true"
+                    >
+                      {CONNECTOR_GAPS.map((gap, idx) => {
+                        const stageReached = activeOrder > idx + 1;
+                        const activelyTransitioning = isRunning && activeOrder === idx + 1;
+                        return (
+                          <g key={idx}>
+                            <line
+                              x1={gap.x1}
+                              y1="82"
+                              x2={gap.x2 - 4}
+                              y2="82"
+                              stroke={
+                                stageReached || activelyTransitioning
+                                  ? '#F4F7F5'
+                                  : 'rgba(186, 201, 192, 0.35)'
+                              }
+                              strokeWidth={stageReached || activelyTransitioning ? 2.2 : 1.4}
+                              strokeLinecap="round"
+                              style={{ transition: 'stroke 600ms ease-in-out' }}
                             />
-                          )}
-                        </div>
+                            <polygon
+                              points={`${gap.x2 - 7},77 ${gap.x2},82 ${gap.x2 - 7},87`}
+                              fill={
+                                stageReached || activelyTransitioning
+                                  ? '#F4F7F5'
+                                  : 'rgba(186, 201, 192, 0.45)'
+                              }
+                              style={{ transition: 'fill 600ms ease-in-out' }}
+                            />
+                            <g
+                              style={{
+                                opacity: activelyTransitioning ? 1 : 0,
+                                transition: 'opacity 500ms ease-in-out',
+                              }}
+                            >
+                              <circle r="3.4" fill="#34D399">
+                                <animateMotion
+                                  dur="1.05s"
+                                  repeatCount="indefinite"
+                                  path={`M ${gap.x1} 82 L ${gap.x2} 82`}
+                                />
+                              </circle>
+                            </g>
+                          </g>
+                        );
+                      })}
+                    </svg>
 
-                        <div className="font-display text-sm font-semibold text-foreground">
-                          {node.name}
-                        </div>
-                        <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-forest-400 mt-1">
-                          {node.role}
-                        </div>
+                    {/* Five Main Intelligence Stage Cards */}
+                    <div
+                      className="relative z-10 grid grid-cols-5 gap-[30px]"
+                      role="tablist"
+                      aria-label="Five Main AEI Intelligence Layers"
+                    >
+                      {WORKFLOW_STAGES.map((stage) => {
+                        const Icon = stage.icon;
+                        const isSelected = stage.order === activeOrder;
+                        const isCompleted = stage.order < activeOrder;
 
-                        <div className="mt-3 pt-2.5 border-t border-forest-800 font-mono text-[10px] text-forest-300 truncate">
-                          &gt; {node.command}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                        return (
+                          <button
+                            key={stage.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            onClick={() => {
+                              setIsRunning(false);
+                              setActiveOrder(stage.order);
+                            }}
+                            className={`h-[164px] rounded-2xl p-3.5 border text-left flex flex-col justify-between transition-all duration-500 ease-in-out cursor-pointer ${
+                              isSelected
+                                ? 'bg-cloud text-forest-950 border-cloud shadow-[0_14px_38px_rgba(244,247,245,0.2)] -translate-y-1'
+                                : isCompleted
+                                ? 'bg-forest-900/95 border-emerald-400/65 text-foreground shadow-md'
+                                : 'bg-forest-900/90 border-forest-700/90 text-foreground hover:border-cloud/50'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`inline-flex items-center justify-center px-2 py-0.5 rounded-md font-mono text-[10px] font-bold ${
+                                  isSelected
+                                    ? 'bg-forest-950 text-cloud'
+                                    : isCompleted
+                                    ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-500/40'
+                                    : 'bg-forest-950 text-forest-300 border border-forest-800'
+                                }`}
+                              >
+                                0{stage.order}
+                              </span>
+                              <div
+                                className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                                  isSelected
+                                    ? 'bg-forest-950/10 text-forest-950'
+                                    : isCompleted
+                                    ? 'bg-emerald-950/50 text-emerald-400'
+                                    : 'bg-forest-950 border border-forest-800 text-cloud'
+                                }`}
+                              >
+                                <Icon className="w-3.5 h-3.5" />
+                              </div>
+                            </div>
 
-              {/* Quick All-12 Engines Pipeline Strip */}
-              <div className="mt-6 rounded-2xl border border-forest-800/90 bg-forest-900/80 p-3.5">
-                <div className="flex items-center justify-between gap-2 mb-2.5 px-1">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-forest-400">
-                    FULL 12-ENGINE AEI TOPOLOGY (CLICK ANY ENGINE TO INSPECT)
-                  </span>
-                  <span className="font-mono text-[10px] text-cloud tabular-nums">
-                    {ENGINE_NODES.findIndex((n) => n.id === selectedNode.id) + 1} / 12
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {ENGINE_NODES.map((node, idx) => {
-                    const active = node.id === selectedNode.id;
-                    return (
-                      <button
-                        key={node.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveSeq(node.sequence);
-                          setSelectedNodeId(node.id);
-                          setIsRunning(false);
-                          setExecutedCount(3);
-                        }}
-                        className={`px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-semibold transition cursor-pointer ${
-                          active
-                            ? 'bg-cloud text-forest-950 font-bold'
-                            : 'bg-forest-950 border border-forest-800 text-forest-300 hover:border-cloud/40 hover:text-cloud'
-                        }`}
-                      >
-                        {String(idx + 1).padStart(2, '0')} · {node.name.replace(' Engine', '')}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Canvas Bar: Zoom HUD + Apple Command Execution Log */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
-              {/* Bottom Left Canvas Scale Control */}
-              <div className="lg:col-span-4 flex items-center gap-2">
-                <div className="inline-flex items-center rounded-xl bg-forest-900 border border-forest-700 p-1 font-mono text-[11px] text-forest-300">
-                  <button
-                    type="button"
-                    onClick={() => setZoom((z) => Math.max(90, z - 5))}
-                    className="px-2.5 py-1 hover:text-cloud transition cursor-pointer"
-                    aria-label="Zoom out workflow"
-                  >
-                    −
-                  </button>
-                  <span className="px-2 tabular-nums text-cloud font-bold">{zoom}%</span>
-                  <button
-                    type="button"
-                    onClick={() => setZoom((z) => Math.min(105, z + 5))}
-                    className="px-2.5 py-1 hover:text-cloud transition cursor-pointer"
-                    aria-label="Zoom in workflow"
-                  >
-                    +
-                  </button>
-                  <span className="w-px h-4 bg-forest-700 mx-1" />
-                  <button
-                    type="button"
-                    onClick={() => setZoom(100)}
-                    className="px-2.5 py-1 hover:text-cloud transition uppercase tracking-wider text-[10px] cursor-pointer"
-                  >
-                    Fit View
-                  </button>
-                </div>
-              </div>
-
-              {/* Bottom Right Live Execution Log (Reference: Image 2 + Apple Command Prompt) */}
-              <div className="lg:col-span-8 rounded-2xl border border-forest-700 bg-forest-900/95 p-4 shadow-xl">
-                <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-forest-800">
-                  <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-forest-400">
-                    <span>EXECUTION LOG</span>
-                    <span className="text-forest-600">·</span>
-                    <span className="text-cloud">{selectedNode.name}</span>
+                            <div className="space-y-1">
+                              <div
+                                className={`font-mono text-[8.5px] font-bold uppercase tracking-[0.14em] ${
+                                  isSelected
+                                    ? 'text-forest-700'
+                                    : isCompleted
+                                    ? 'text-emerald-400'
+                                    : 'text-forest-400'
+                                }`}
+                              >
+                                {stage.roleTag}
+                              </div>
+                              <h3 className="font-display text-[13.5px] font-semibold leading-snug">
+                                {stage.title}
+                              </h3>
+                              <p
+                                className={`text-[10.5px] leading-snug ${
+                                  isSelected ? 'text-forest-800 font-medium' : 'text-forest-400'
+                                }`}
+                              >
+                                {stage.summary}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-emerald-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    READY
-                  </span>
-                </div>
 
-                <div className="space-y-1.5 font-mono text-[11px]">
-                  {visibleNodes.map((node, idx) => {
-                    const done = idx < executedCount;
-                    return (
-                      <div
-                        key={node.id}
-                        className={`flex items-center justify-between gap-3 ${
-                          done ? 'text-forest-200' : 'text-forest-500'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0 truncate">
-                          <span className={done ? 'text-emerald-400' : 'text-forest-600'}>
-                            {done ? '✓' : '○'}
-                          </span>
-                          <span className="truncate">
-                            {node.name}: {node.output}
-                          </span>
-                        </div>
-                        <span className="text-[10px] text-forest-400 shrink-0 tabular-nums">
-                          seq 0{SEQUENCE_ORDER.indexOf(node.sequence) + 1}.{idx + 1}
+                  {/* SPECIFIC APPLIED INTELLIGENCES INSIDE ACTIVE STAGE */}
+                  <div className="w-[880px] mx-auto rounded-2xl border border-forest-800/95 bg-forest-900/75 p-4 space-y-3">
+                    <div
+                      key={`hdr-${activeStage.id}`}
+                      className="flex items-center justify-between gap-3 pb-2.5 border-b border-forest-800 aei-phase-fade"
+                    >
+                      <div className="flex items-center gap-2.5 font-mono text-[10.5px] font-bold uppercase tracking-widest">
+                        <span className="text-cloud">
+                          0{activeStage.order} · {activeStage.title.toUpperCase()}
                         </span>
+                        <span className="text-forest-600">—</span>
+                        <span className="text-forest-300">APPLIED INTELLIGENCES</span>
                       </div>
-                    );
-                  })}
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-emerald-400">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        STAGE 0{activeStage.order} / 05 ACTIVE
+                      </span>
+                    </div>
+
+                    <div
+                      key={`cards-${activeStage.id}`}
+                      className="grid grid-cols-3 gap-4 aei-phase-fade"
+                    >
+                      {activeStage.intelligences.map((intel, idx) => {
+                        const IntelIcon = intel.icon;
+                        return (
+                          <div
+                            key={intel.id}
+                            className="rounded-xl border border-forest-700/80 bg-forest-950/90 p-3.5 space-y-2 shadow-sm"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <div className="w-6 h-6 rounded-lg bg-forest-900 border border-forest-700 flex items-center justify-center text-cloud">
+                                  <IntelIcon className="w-3.5 h-3.5" />
+                                </div>
+                                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-forest-400">
+                                  {intel.capabilityRole}
+                                </span>
+                              </div>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            </div>
+
+                            <div className="font-display text-[13.5px] font-semibold text-foreground leading-snug">
+                              {intel.name}
+                            </div>
+
+                            <p className="text-[11.5px] text-forest-300 leading-relaxed">
+                              {intel.appliedOutput}
+                            </p>
+
+                            <div className="pt-1.5 border-t border-forest-800/80 font-mono text-[9.5px] text-cloud/85 truncate">
+                              $ {intel.command} <span className="text-forest-500">· #{idx + 1}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
+            </ResponsiveStage>
+          </ScrollReveal>
         </div>
       </div>
     </section>

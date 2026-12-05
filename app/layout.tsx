@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { CyberToastProvider } from '@/components/CyberToast';
+import { GlobalGridBackdrop } from '@/components/ui/GlobalGridBackdrop';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
@@ -172,10 +173,9 @@ export default function RootLayout({
 
         <ThemeProvider>
           <CyberToastProvider>
-            {/* Subtle Pitch Black Forest Canopy Tint (Matte, No Harsh Glow) */}
+            {/* Subtle Pitch Black Forest Canopy Grid Backdrop on Command Screens */}
             <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-              
-              
+              <GlobalGridBackdrop />
             </div>
 
             <Navbar />

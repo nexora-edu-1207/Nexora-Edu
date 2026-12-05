@@ -1,22 +1,109 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Lenis from 'lenis';
 import { ArrowRight, ChevronDown, LogIn, Menu, X } from 'lucide-react';
 import { AeiWorkflowCanvas } from '@/components/landing/AeiWorkflowCanvas';
 import { AeiBridgeSection } from '@/components/landing/AeiBridgeSection';
 import { ZeroGuessworkSection } from '@/components/landing/ZeroGuessworkSection';
+import { AeiFolderCard } from '@/components/landing/AeiFolderCard';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
+
+const HERO_LINE_1 = 'Build Your Future.';
+const HERO_LINE_2 = 'Intelligently.';
+const HERO_FULL_LEN = HERO_LINE_1.length + HERO_LINE_2.length;
 
 export default function HomePage() {
   const router = useRouter();
+  const lenisRef = useRef<Lenis | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [typedLen, setTypedLen] = useState(0);
+
+  // Silky slow damped smooth scroll powered by Lenis
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const lenis = new Lenis({
+      duration: 1.65,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.72,
+      touchMultiplier: 1.15,
+    });
+
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const scrollToSection = useCallback((selector: string, e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    setMobileNavOpen(false);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(selector, { duration: 1.75 });
+      return;
+    }
+    const target = document.querySelector(selector);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setTypedLen(HERO_FULL_LEN);
+      return;
+    }
+
+    let cancelled = false;
+    let idx = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const tick = () => {
+      if (cancelled) return;
+      idx += 1;
+      setTypedLen(idx);
+      if (idx < HERO_FULL_LEN) {
+        const delay = idx === HERO_LINE_1.length ? 240 : 52;
+        timer = setTimeout(tick, delay);
+      }
+    };
+
+    timer = setTimeout(tick, 180);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const goToAuth = useCallback(
@@ -31,7 +118,7 @@ export default function HomePage() {
 
   return (
     <div
-      className={`nexora-landing-visible min-h-dvh bg-forest-950 text-foreground overflow-x-hidden transition-all duration-300 ease-out ${
+      className={`nexora-landing-visible min-h-dvh bg-forest-950 text-foreground overflow-x-clip transition-all duration-300 ease-out ${
         exiting ? 'opacity-0 scale-[0.99]' : 'opacity-100 scale-100'
       }`}
     >
@@ -62,22 +149,25 @@ export default function HomePage() {
 
             <nav aria-label="Landing navigation" className="hidden md:flex items-center gap-8">
               <a
-                href="#aei-pillars"
+                href="#why-nexora"
+                onClick={(e) => scrollToSection('#why-nexora', e)}
                 className="text-sm font-semibold text-forest-300 hover:text-cloud transition"
               >
-                AEI Workflow
+                Core AEI Engines
               </a>
               <a
                 href="#journey"
+                onClick={(e) => scrollToSection('#journey', e)}
                 className="text-sm font-semibold text-forest-300 hover:text-cloud transition"
               >
                 Personal ↔ Campus
               </a>
               <a
-                href="#why-nexora"
+                href="#aei-pillars"
+                onClick={(e) => scrollToSection('#aei-pillars', e)}
                 className="text-sm font-semibold text-forest-300 hover:text-cloud transition"
               >
-                Why Nexora
+                AEI Workflow
               </a>
             </nav>
 
@@ -111,25 +201,25 @@ export default function HomePage() {
         {mobileNavOpen && (
           <div className="md:hidden border-t border-forest-700 bg-forest-950/98 backdrop-blur-xl px-4 py-4 space-y-2">
             <a
-              href="#aei-pillars"
-              onClick={() => setMobileNavOpen(false)}
+              href="#why-nexora"
+              onClick={(e) => scrollToSection('#why-nexora', e)}
               className="block w-full text-left text-sm font-semibold text-forest-300 hover:text-cloud py-2.5 transition"
             >
-              AEI Workflow
+              Core AEI Engines
             </a>
             <a
               href="#journey"
-              onClick={() => setMobileNavOpen(false)}
+              onClick={(e) => scrollToSection('#journey', e)}
               className="block w-full text-left text-sm font-semibold text-forest-300 hover:text-cloud py-2.5 transition"
             >
               Personal ↔ Campus
             </a>
             <a
-              href="#why-nexora"
-              onClick={() => setMobileNavOpen(false)}
+              href="#aei-pillars"
+              onClick={(e) => scrollToSection('#aei-pillars', e)}
               className="block w-full text-left text-sm font-semibold text-forest-300 hover:text-cloud py-2.5 transition"
             >
-              Why Nexora
+              AEI Workflow
             </a>
             <div className="pt-3 border-t border-forest-700 flex flex-col gap-2.5">
               <button
@@ -149,96 +239,153 @@ export default function HomePage() {
         )}
       </header>
 
-      {/* ─── HERO SECTION ─── */}
-      <section className="relative min-h-[82vh] flex flex-col items-center justify-center px-4 sm:px-6 pt-28 pb-16 overflow-hidden">
+      {/* ─── HERO SECTION (WINDOW-FITTING 2-COLUMN SPLIT) ─── */}
+      <section className="relative min-h-[100dvh] flex flex-col justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-12 overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none auth-dotted-grid-bg"
           aria-hidden="true"
         />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 55% at 62% 45%, rgba(22, 46, 33, 0.34) 0%, transparent 72%)',
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#050907] z-0"
+          aria-hidden="true"
+        />
 
-        <div className="relative z-10 max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-forest-700 bg-forest-900 mb-8">
-            <span className="w-2 h-2 rounded-full bg-cloud" />
-            <span className="text-xs font-mono font-bold text-cloud tracking-wider uppercase">
-              Adaptive Educational Intelligence
-            </span>
-          </div>
+        <div className="relative z-10 max-w-7xl mx-auto w-full py-2">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Column: Typewriter Hero Copy */}
+            <div className="lg:col-span-6 text-center lg:text-left space-y-6">
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-forest-700 bg-forest-900">
+                <span className="w-2 h-2 rounded-full bg-cloud" />
+                <span className="text-xs font-mono font-bold text-cloud tracking-wider uppercase">
+                  Adaptive Educational Intelligence
+                </span>
+              </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] mb-6 text-foreground">
-            Build Your Future.{' '}
-            <span className="bg-gradient-to-r from-cloud-bright via-cloud to-cloud-deep bg-clip-text text-transparent block sm:inline">
-              Intelligently.
-            </span>
-          </h1>
+              {/* Zero-Shift Typewriter Headline */}
+              <div className="grid">
+                <h1
+                  aria-hidden="true"
+                  className="col-start-1 row-start-1 font-display text-4xl sm:text-5xl md:text-6xl xl:text-[4.1rem] font-black tracking-tight leading-[1.06] opacity-0 select-none pointer-events-none"
+                >
+                  {HERO_LINE_1}
+                  <br />
+                  {HERO_LINE_2}
+                </h1>
+                <h1 className="col-start-1 row-start-1 font-display text-4xl sm:text-5xl md:text-6xl xl:text-[4.1rem] font-black tracking-tight leading-[1.06] text-foreground">
+                  <span>{HERO_LINE_1.slice(0, Math.min(typedLen, HERO_LINE_1.length))}</span>
+                  {typedLen <= HERO_LINE_1.length && (
+                    <span
+                      aria-hidden="true"
+                      className="inline-block w-[3px] h-[0.86em] bg-cloud align-middle ml-1 animate-pulse"
+                    />
+                  )}
+                  <br />
+                  {typedLen > HERO_LINE_1.length && (
+                    <span className="bg-gradient-to-r from-cloud-bright via-cloud to-cloud-deep bg-clip-text text-transparent">
+                      {HERO_LINE_2.slice(0, typedLen - HERO_LINE_1.length)}
+                    </span>
+                  )}
+                  {typedLen > HERO_LINE_1.length && typedLen < HERO_FULL_LEN && (
+                    <span
+                      aria-hidden="true"
+                      className="inline-block w-[3px] h-[0.86em] bg-cloud align-middle ml-1 animate-pulse"
+                    />
+                  )}
+                </h1>
+              </div>
 
-          <p className="text-base sm:text-lg md:text-xl text-forest-300 font-medium max-w-2xl mx-auto leading-relaxed mb-4">
-            NEXORA unites <span className="text-foreground font-bold">Nexora Personal</span> and{' '}
-            <span className="text-foreground font-bold">Nexora Campus</span> under one Adaptive Educational Intelligence system.
-          </p>
-          <p className="text-sm sm:text-base text-forest-400 font-medium max-w-xl mx-auto mb-10">
-            Built for real clarity — pairing structured academics with an out-of-the-box Skills Zone, live eligibility modeling, and executable roadmaps.
-          </p>
+              <div className="space-y-3 max-w-xl mx-auto lg:mx-0">
+                <p className="text-base sm:text-lg text-forest-200 font-medium leading-relaxed">
+                  NEXORA unites <span className="text-foreground font-bold">Nexora Personal</span> and{' '}
+                  <span className="text-foreground font-bold">Nexora Campus</span> under one Adaptive Educational Intelligence system.
+                </p>
+                <p className="text-sm sm:text-base text-forest-400 font-medium leading-relaxed">
+                  Built for real clarity — pairing structured academics with an out-of-the-box Skills Zone, live eligibility modeling, and executable roadmaps.
+                </p>
+              </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              onClick={goToAuth}
-              id="hero-get-started"
-              className="group w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-cloud text-forest-950 font-black text-base shadow-lg hover:bg-cloud-bright transition-all duration-200 cursor-pointer"
-            >
-              <span>Enter Nexora Personal</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <a
-              href="#aei-pillars"
-              className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl border border-forest-700 bg-forest-900/90 text-foreground font-bold text-sm hover:border-cloud/55 hover:text-cloud transition-all duration-200"
-            >
-              <span>Inspect AEI Workflow</span>
-              <ChevronDown className="w-4 h-4 text-cloud" />
-            </a>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6 pt-3">
+                <button
+                  onClick={goToAuth}
+                  id="hero-get-started"
+                  className="group min-h-[50px] inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-cloud text-forest-950 font-black text-base shadow-lg hover:bg-cloud-bright transition-all duration-200 cursor-pointer"
+                >
+                  <span>Start Now</span>
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </button>
+                <a
+                  href="#why-nexora"
+                  onClick={(e) => scrollToSection('#why-nexora', e)}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-300 hover:text-cloud transition-colors cursor-pointer py-2"
+                >
+                  <span>Inspect AEI Workflow</span>
+                  <ChevronDown className="w-4 h-4 text-cloud/80" />
+                </a>
+              </div>
+            </div>
+
+            {/* Right Spacer on Desktop so Hero Text Stays Crisp Beside Full-Bleed Hand */}
+            <div className="hidden lg:block lg:col-span-6" aria-hidden="true" />
           </div>
         </div>
+
+        {/* Full-Bleed Right-Edge Hand & Folder Entry (Desktop: flush right viewport edge with crisp header clearance; Mobile/Tablet: pulls cleanly to right edge) */}
+        <div className="relative z-10 w-[calc(100%+1rem)] sm:w-[calc(100%+1.5rem)] -mr-4 sm:-mr-6 ml-auto max-w-[540px] mt-6 lg:mt-0 lg:mr-0 lg:w-[44vw] lg:min-w-[480px] lg:max-w-[680px] lg:absolute lg:right-0 lg:top-[calc(50%+1.75rem)] lg:-translate-y-1/2">
+          <AeiFolderCard onClick={() => scrollToSection('#aei-pillars')} />
+        </div>
       </section>
+
+      {/* ─── CORE AEI ENGINES 01–12 SEQUENCE WINDOW ─── */}
+      <ZeroGuessworkSection onGetStarted={goToAuth} />
+
+      {/* ─── CONNECTED BRIDGE + PAPERED EXPLORE AEI STICKY NOTES ─── */}
+      <AeiBridgeSection onGetStarted={goToAuth} />
 
       {/* ─── AEI 12-ENGINE APPLE COMMAND WORKFLOW ─── */}
       <AeiWorkflowCanvas />
 
-      {/* ─── CONNECTED BRIDGE + OUT-OF-THE-BOX SKILLS ZONE ─── */}
-      <AeiBridgeSection onGetStarted={goToAuth} />
-
-      {/* ─── ZERO GUESSWORK ENGINEERED ARCHITECTURE ─── */}
-      <ZeroGuessworkSection onGetStarted={goToAuth} />
-
       {/* ─── BOTTOM CTA BANNER ─── */}
-      <section className="relative px-4 sm:px-6 lg:px-8 py-20 border-t border-forest-800/70 overflow-hidden">
-        <div className="relative max-w-3xl mx-auto text-center">
-          <p className="font-mono text-xs font-bold tracking-widest uppercase text-cloud mb-4">
-            Ready when you are
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-black text-foreground mb-6 leading-tight">
-            Your education command<br />starts here.
-          </h2>
-          <p className="text-base sm:text-lg text-forest-300 font-medium mb-10 max-w-xl mx-auto">
-            Create your Nexora Personal account to calibrate your academic track, Skills Zone priorities, and adaptive guidance pipeline.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              onClick={goToAuth}
-              id="final-get-started"
-              className="group w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-cloud text-forest-950 font-black text-base shadow-lg hover:bg-cloud-bright transition-all cursor-pointer"
-            >
-              <span>Create Free Account</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <button
-              onClick={goToAuth}
-              id="final-signin-cta"
-              className="group w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl border border-forest-600 bg-forest-900 text-foreground font-bold text-base hover:border-cloud/60 hover:text-cloud transition-all cursor-pointer"
-            >
-              <LogIn className="w-5 h-5 text-cloud" />
-              <span>Sign In to Account</span>
-            </button>
+      <section className="relative px-4 sm:px-6 lg:px-8 py-24 overflow-hidden section-recessed-forest">
+        <div className="section-elevation-glow" aria-hidden="true" />
+        <ScrollReveal>
+          <div className="relative max-w-3xl mx-auto text-center">
+            <p className="font-mono text-xs font-bold tracking-widest uppercase text-cloud mb-4">
+              Ready when you are
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-black text-foreground mb-6 leading-tight">
+              Your education command<br />starts here.
+            </h2>
+            <p className="text-base sm:text-lg text-forest-300 font-medium mb-10 max-w-xl mx-auto">
+              Create your Nexora Personal account to calibrate your academic track, Skills Zone priorities, and adaptive guidance pipeline.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button
+                onClick={goToAuth}
+                id="final-get-started"
+                className="group w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-cloud text-forest-950 font-black text-base shadow-lg hover:bg-cloud-bright transition-all cursor-pointer"
+              >
+                <span>Create Free Account</span>
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <button
+                onClick={goToAuth}
+                id="final-signin-cta"
+                className="group w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl border border-forest-600 bg-forest-900 text-foreground font-bold text-base hover:border-cloud/60 hover:text-cloud transition-all cursor-pointer"
+              >
+                <LogIn className="w-5 h-5 text-cloud" />
+                <span>Sign In to Account</span>
+              </button>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

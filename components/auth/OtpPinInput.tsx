@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface OtpPinInputProps {
   value: string;
@@ -8,6 +8,7 @@ interface OtpPinInputProps {
   length?: number;
   disabled?: boolean;
   idPrefix?: string;
+  autoFocus?: boolean;
 }
 
 /**
@@ -19,9 +20,18 @@ export function OtpPinInput({
   length = 6,
   disabled = false,
   idPrefix = 'otp-digit',
+  autoFocus = false,
 }: OtpPinInputProps) {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const digits = Array.from({ length }, (_, idx) => value[idx] || '');
+
+  useEffect(() => {
+    if (!autoFocus || disabled) return;
+    const timer = setTimeout(() => {
+      inputRefs.current[0]?.focus();
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [autoFocus, disabled]);
 
   const focusIndex = (idx: number) => {
     const target = inputRefs.current[Math.max(0, Math.min(length - 1, idx))];

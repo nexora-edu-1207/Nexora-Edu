@@ -8,10 +8,8 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Compass,
   Eye,
   EyeOff,
-  GraduationCap,
   KeyRound,
   Loader2,
   Lock,
@@ -21,6 +19,7 @@ import {
   Send,
   ShieldCheck,
   User,
+  X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { OtpPinInput } from '@/components/auth/OtpPinInput';
@@ -36,16 +35,7 @@ const TAB_ORDER: Record<AuthTab, number> = {
   otp: 2,
 };
 
-const SECTORS = [
-  { id: 'ENGINEERING', label: 'Engineering' },
-  { id: 'COMPUTERS', label: 'Computers & AI' },
-  { id: 'MEDICAL SUPPORT', label: 'Medical & Bio' },
-  { id: 'BUSINESS', label: 'Business' },
-  { id: 'MEDIA', label: 'Media & Design' },
-  { id: 'AUTOMOBILE', label: 'Automobile & EV' },
-];
-
-const STAGES = ['Class 10–12', 'Entrance Prep', 'Undergraduate', 'Postgrad / Pro'];
+const DEFAULT_SECTOR = 'ENGINEERING';
 
 function evaluatePasswordStrength(pw: string) {
   let score = 0;
@@ -90,8 +80,6 @@ export default function AuthPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [sector, setSector] = useState('ENGINEERING');
-  const [stage, setStage] = useState('Class 10–12');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -108,6 +96,7 @@ export default function AuthPage() {
   const [showNewPassword, setShowNewPassword] = useState(false);
 
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const isNameValid = name.trim().length >= 2;
   const passwordStrength = useMemo(() => evaluatePasswordStrength(password), [password]);
   const newPasswordStrength = useMemo(() => evaluatePasswordStrength(newPassword), [newPassword]);
   const passwordsMatch = Boolean(password && confirmPassword && password === confirmPassword);
@@ -353,8 +342,7 @@ export default function AuthPage() {
             data: {
               full_name: cleanName,
               phone_number: cleanPhone,
-              sector,
-              stage,
+              sector: DEFAULT_SECTOR,
               workspace_mode: 'PERSONAL',
             },
           },
@@ -372,16 +360,12 @@ export default function AuthPage() {
           return;
         }
 
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('activeSector', sector);
-        }
-
         if (signUpData.user?.id && signUpData.session) {
           await supabase.from('profiles').upsert({
             id: signUpData.user.id,
             full_name: cleanName,
             email: cleanEmail,
-            sector,
+            sector: DEFAULT_SECTOR,
             ...(cleanPhone ? { phone_number: cleanPhone } : {}),
           });
         }
@@ -392,7 +376,7 @@ export default function AuthPage() {
           body: JSON.stringify({
             email: cleanEmail,
             name: cleanName,
-            sector,
+            sector: DEFAULT_SECTOR,
           }),
         }).catch((err) => console.error('Notification dispatch error:', err));
 
@@ -449,7 +433,6 @@ export default function AuthPage() {
         setTimer(30);
         setSuccessMsg(`Reset code sent to ${cleanEmail}. Check your inbox.`);
       } else {
-        // Enforce registration first on OTP login so unregistered emails must sign up
         const { error } = await supabase.auth.signInWithOtp({
           email: cleanEmail,
           options: {
@@ -586,7 +569,7 @@ export default function AuthPage() {
 
   return (
     <div className="relative min-h-[88vh] flex items-center justify-center p-4 py-8 sm:py-12 overflow-hidden">
-      {/* Subtle Architectural Dotted + Grid Backdrop */}
+      {/* Subtle Architectural Dotted Backdrop */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 auth-dotted-grid-bg z-0"
@@ -594,7 +577,7 @@ export default function AuthPage() {
 
       <div className="relative z-10 w-full max-w-5xl glass-panel rounded-3xl border border-forest-700 overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
         {/* Left Welcome & Return Companion Panel */}
-        <div className="lg:col-span-5 bg-forest-950/75 border-b lg:border-b-0 lg:border-r border-forest-800 p-6 sm:p-8 lg:p-9">
+        <div className="lg:col-span-5 bg-forest-950/80 border-b lg:border-b-0 lg:border-r border-forest-800 p-6 sm:p-8 lg:p-9">
           <ClearancePassCard mode={activeVisualMode} name={name} />
         </div>
 
@@ -638,7 +621,7 @@ export default function AuthPage() {
             {errorMsg && (
               <div
                 role="alert"
-                className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/35 text-red-300 text-xs font-semibold flex flex-col gap-2 leading-relaxed"
+                className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/35 text-red-300 text-xs font-semibold flex flex-col gap-2 leading-relaxed aei-phase-fade"
               >
                 <div className="flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
@@ -662,14 +645,14 @@ export default function AuthPage() {
             {successMsg && (
               <div
                 role="status"
-                className="mb-5 p-3.5 rounded-xl bg-emerald-400/10 border border-emerald-400/35 text-emerald-300 text-xs font-semibold flex items-start gap-2.5 leading-relaxed"
+                className="mb-5 p-3.5 rounded-xl bg-emerald-400/10 border border-emerald-400/35 text-emerald-300 text-xs font-semibold flex items-start gap-2.5 leading-relaxed aei-phase-fade"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
                 <span>{successMsg}</span>
               </div>
             )}
 
-            {/* Logo-Only Quick Social Auth Dock */}
+            {/* Interactive Social Auth Dock */}
             {!forgotMode && (tab === 'login' || tab === 'signup') && (
               <div className="space-y-3 mb-6">
                 <div className="grid grid-cols-3 gap-3">
@@ -678,13 +661,12 @@ export default function AuthPage() {
                     onClick={() => handleOAuthLogin('google')}
                     disabled={loading}
                     aria-label="Continue with Google"
-                    title="Continue with Google"
-                    className="h-12 rounded-xl bg-forest-900 hover:bg-forest-800 border border-forest-700 hover:border-cloud/50 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 cursor-pointer"
+                    className="h-11 rounded-xl bg-forest-900/90 hover:bg-forest-800 border border-forest-700 hover:border-cloud/55 flex items-center justify-center gap-2 text-xs font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                   >
                     {oauthLoading === 'google' ? (
-                      <Loader2 className="w-5 h-5 animate-spin text-cloud" />
+                      <Loader2 className="w-4 h-4 animate-spin text-cloud" />
                     ) : (
-                      <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                         <path
                           fill="#EA4335"
                           d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.4l3.7 2.9C6.5 7.4 9 5 12 5z"
@@ -703,6 +685,7 @@ export default function AuthPage() {
                         />
                       </svg>
                     )}
+                    <span className="hidden sm:inline">Google</span>
                   </button>
 
                   <button
@@ -710,16 +693,16 @@ export default function AuthPage() {
                     onClick={() => handleOAuthLogin('linkedin_oidc')}
                     disabled={loading}
                     aria-label="Continue with LinkedIn"
-                    title="Continue with LinkedIn"
-                    className="h-12 rounded-xl bg-forest-900 hover:bg-forest-800 border border-forest-700 hover:border-cloud/50 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 cursor-pointer"
+                    className="h-11 rounded-xl bg-forest-900/90 hover:bg-forest-800 border border-forest-700 hover:border-cloud/55 flex items-center justify-center gap-2 text-xs font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                   >
                     {oauthLoading === 'linkedin_oidc' ? (
-                      <Loader2 className="w-5 h-5 animate-spin text-cloud" />
+                      <Loader2 className="w-4 h-4 animate-spin text-cloud" />
                     ) : (
-                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true">
+                      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true">
                         <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                       </svg>
                     )}
+                    <span className="hidden sm:inline">LinkedIn</span>
                   </button>
 
                   <button
@@ -727,16 +710,16 @@ export default function AuthPage() {
                     onClick={() => handleOAuthLogin('x')}
                     disabled={loading}
                     aria-label="Continue with X"
-                    title="Continue with X"
-                    className="h-12 rounded-xl bg-forest-900 hover:bg-forest-800 border border-forest-700 hover:border-cloud/50 text-foreground flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 cursor-pointer"
+                    className="h-11 rounded-xl bg-forest-900/90 hover:bg-forest-800 border border-forest-700 hover:border-cloud/55 flex items-center justify-center gap-2 text-xs font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                   >
                     {oauthLoading === 'x' ? (
-                      <Loader2 className="w-5 h-5 animate-spin text-cloud" />
+                      <Loader2 className="w-4 h-4 animate-spin text-cloud" />
                     ) : (
-                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                       </svg>
                     )}
+                    <span className="hidden sm:inline">X</span>
                   </button>
                 </div>
 
@@ -772,12 +755,22 @@ export default function AuthPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full forest-input rounded-xl pl-10 pr-10 py-3 text-sm placeholder:text-forest-400/70"
+                        className="w-full forest-input rounded-xl pl-10 pr-16 py-3 text-sm placeholder:text-forest-400/70"
                         required
                       />
-                      {isEmailValid && (
-                        <CheckCircle2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-400" />
-                      )}
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                        {email && (
+                          <button
+                            type="button"
+                            onClick={() => setEmail('')}
+                            aria-label="Clear email"
+                            className="p-1 rounded-full text-forest-400 hover:text-cloud transition cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {isEmailValid && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+                      </div>
                     </div>
                   </div>
 
@@ -813,14 +806,14 @@ export default function AuthPage() {
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-forest-400 hover:text-cloud transition cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-forest-400 hover:text-cloud transition cursor-pointer active:scale-90"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                     {capsLockOn && (
-                      <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                        Caps Lock is on
+                      <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300 aei-phase-fade">
+                        Caps Lock is active
                       </p>
                     )}
                   </div>
@@ -828,7 +821,7 @@ export default function AuthPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full cyber-button-primary py-3.5 min-h-[48px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 mt-2 cursor-pointer"
+                    className="group w-full cyber-button-primary py-3.5 min-h-[48px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 mt-2 transition-all active:scale-[0.99] cursor-pointer"
                   >
                     {loading ? (
                       <>
@@ -838,7 +831,7 @@ export default function AuthPage() {
                     ) : (
                       <>
                         <span>Sign In</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                       </>
                     )}
                   </button>
@@ -863,7 +856,7 @@ export default function AuthPage() {
               </div>
             )}
 
-            {/* UNIFIED REGISTER FORM (NO SUB-STEPS) */}
+            {/* CLEAN INTERACTIVE REGISTER FORM (NO CHOOSE YOUR FIELD) */}
             {!forgotMode && tab === 'signup' && (
               <div
                 key="panel-signup"
@@ -887,9 +880,12 @@ export default function AuthPage() {
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="e.g. Aarav Sharma"
-                          className="w-full forest-input rounded-xl pl-10 pr-4 py-2.5 text-sm placeholder:text-forest-400/70"
+                          className="w-full forest-input rounded-xl pl-10 pr-9 py-2.5 text-sm placeholder:text-forest-400/70"
                           required
                         />
+                        {isNameValid && (
+                          <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-400" />
+                        )}
                       </div>
                     </div>
 
@@ -918,77 +914,27 @@ export default function AuthPage() {
                     </div>
                   </div>
 
-                  {/* Phone & Current Stage */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
+                  {/* Phone Number */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
                       <label
                         htmlFor="signup-phone"
-                        className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1.5"
+                        className="text-xs font-bold text-forest-300 uppercase tracking-wider"
                       >
                         Phone Number
                       </label>
-                      <div className="relative">
-                        <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-400" />
-                        <input
-                          id="signup-phone"
-                          type="tel"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+91 98765 43210"
-                          className="w-full forest-input rounded-xl pl-10 pr-4 py-2.5 text-sm placeholder:text-forest-400/70"
-                        />
-                      </div>
+                      <span className="font-mono text-[10px] text-forest-400">Optional</span>
                     </div>
-
-                    <div>
-                      <label
-                        htmlFor="signup-stage"
-                        className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1.5"
-                      >
-                        Current Stage
-                      </label>
-                      <div className="relative">
-                        <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-400 pointer-events-none" />
-                        <select
-                          id="signup-stage"
-                          value={stage}
-                          onChange={(e) => setStage(e.target.value)}
-                          className="w-full forest-input rounded-xl pl-10 pr-4 py-2.5 text-sm cursor-pointer"
-                        >
-                          {STAGES.map((item) => (
-                            <option key={item} value={item} className="bg-forest-950 text-foreground">
-                              {item}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Field / Sector Interest Pills */}
-                  <div>
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-forest-300 uppercase tracking-wider mb-2">
-                      <Compass className="w-3.5 h-3.5" />
-                      <span>Choose Your Field</span>
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {SECTORS.map((item) => {
-                        const selected = sector === item.id;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setSector(item.id)}
-                            className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-                              selected
-                                ? 'bg-cloud text-forest-950 border-cloud'
-                                : 'bg-forest-950 border-forest-800 text-forest-300 hover:border-forest-600 hover:text-cloud'
-                            }`}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
+                    <div className="relative">
+                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-400" />
+                      <input
+                        id="signup-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="w-full forest-input rounded-xl pl-10 pr-4 py-2.5 text-sm placeholder:text-forest-400/70"
+                      />
                     </div>
                   </div>
 
@@ -1022,7 +968,7 @@ export default function AuthPage() {
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-forest-400 hover:text-cloud transition cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-forest-400 hover:text-cloud transition cursor-pointer active:scale-90"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -1030,12 +976,23 @@ export default function AuthPage() {
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="signup-confirm"
-                        className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1.5"
-                      >
-                        Confirm Password
-                      </label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label
+                          htmlFor="signup-confirm"
+                          className="text-xs font-bold text-forest-300 uppercase tracking-wider"
+                        >
+                          Confirm Password
+                        </label>
+                        {confirmPassword && (
+                          <span
+                            className={`font-mono text-[10px] font-bold uppercase ${
+                              passwordsMatch ? 'text-emerald-400' : 'text-amber-300'
+                            }`}
+                          >
+                            {passwordsMatch ? 'Matched' : 'Mismatch'}
+                          </span>
+                        )}
+                      </div>
                       <div className="relative">
                         <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-400" />
                         <input
@@ -1053,7 +1010,7 @@ export default function AuthPage() {
                           aria-label={
                             showConfirmPassword ? 'Hide password confirmation' : 'Show password confirmation'
                           }
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-forest-400 hover:text-cloud transition cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-forest-400 hover:text-cloud transition cursor-pointer active:scale-90"
                         >
                           {showConfirmPassword ? (
                             <EyeOff className="w-4 h-4" />
@@ -1085,7 +1042,7 @@ export default function AuthPage() {
                       ].map((rule) => (
                         <span
                           key={rule.text}
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border transition-all ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border transition-all duration-300 ${
                             rule.ok
                               ? 'bg-emerald-400/10 border-emerald-400/40 text-emerald-300'
                               : 'bg-forest-950 border-forest-800 text-forest-400'
@@ -1101,7 +1058,7 @@ export default function AuthPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full cyber-button-primary py-3.5 min-h-[48px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                    className="group w-full cyber-button-primary py-3.5 min-h-[48px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                   >
                     {loading ? (
                       <>
@@ -1111,7 +1068,7 @@ export default function AuthPage() {
                     ) : (
                       <>
                         <span>Create Account</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                       </>
                     )}
                   </button>
@@ -1136,7 +1093,7 @@ export default function AuthPage() {
               </div>
             )}
 
-            {/* INSTANT OTP LOGIN */}
+            {/* CLEAN STREAMLINED INSTANT OTP LOGIN (NO BULKY STEP BOXES) */}
             {!forgotMode && tab === 'otp' && (
               <div
                 key={`panel-otp-${otpSent ? 'verify' : 'send'}`}
@@ -1144,78 +1101,43 @@ export default function AuthPage() {
               >
                 {!otpSent ? (
                   <form onSubmit={handleSendOTP} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      <div>
-                        <label
-                          htmlFor="otp-name"
-                          className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1.5"
-                        >
-                          Full Name
-                        </label>
-                        <div className="relative">
-                          <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-400" />
-                          <input
-                            id="otp-name"
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="Your name"
-                            className="w-full forest-input rounded-xl pl-10 pr-4 py-3 text-sm placeholder:text-forest-400/70"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
                         <label
                           htmlFor="otp-email"
-                          className="block text-xs font-bold text-forest-300 uppercase tracking-wider mb-1.5"
+                          className="text-xs font-bold text-forest-300 uppercase tracking-wider"
                         >
-                          Registered Email
+                          Registered Email Address
                         </label>
-                        <div className="relative">
-                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-400" />
-                          <input
-                            id="otp-email"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@example.com"
-                            className="w-full forest-input rounded-xl pl-10 pr-10 py-3 text-sm placeholder:text-forest-400/70"
-                            required
-                          />
-                          {isEmailValid && (
-                            <CheckCircle2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-400" />
+                        {isEmailValid && (
+                          <span className="font-mono text-[10px] font-bold uppercase text-emerald-400 aei-phase-fade">
+                            Valid Email
+                          </span>
+                        )}
+                      </div>
+                      <div className="relative">
+                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-forest-400" />
+                        <input
+                          id="otp-email"
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          className="w-full forest-input rounded-xl pl-10 pr-16 py-3.5 text-sm placeholder:text-forest-400/70"
+                          required
+                        />
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                          {email && (
+                            <button
+                              type="button"
+                              onClick={() => setEmail('')}
+                              aria-label="Clear email"
+                              className="p-1 rounded-full text-forest-400 hover:text-cloud transition cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
                           )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* How Instant OTP Works Card */}
-                    <div className="rounded-2xl bg-forest-950/90 border border-forest-800 p-4 space-y-3">
-                      <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-forest-400">
-                        HOW INSTANT OTP WORKS
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                        <div className="rounded-xl bg-forest-900/75 border border-forest-800 p-3">
-                          <div className="font-mono text-[10px] font-bold text-cloud">STEP 01</div>
-                          <div className="font-semibold text-foreground mt-1">Enter Email</div>
-                          <p className="text-[11px] text-forest-400 mt-0.5 leading-snug">
-                            Use the email you registered with on Nexora.
-                          </p>
-                        </div>
-                        <div className="rounded-xl bg-forest-900/75 border border-forest-800 p-3">
-                          <div className="font-mono text-[10px] font-bold text-cloud">STEP 02</div>
-                          <div className="font-semibold text-foreground mt-1">Get 6-Digit Code</div>
-                          <p className="text-[11px] text-forest-400 mt-0.5 leading-snug">
-                            Check your inbox for your one-time sign-in code.
-                          </p>
-                        </div>
-                        <div className="rounded-xl bg-forest-900/75 border border-forest-800 p-3">
-                          <div className="font-mono text-[10px] font-bold text-cloud">STEP 03</div>
-                          <div className="font-semibold text-foreground mt-1">Instant Access</div>
-                          <p className="text-[11px] text-forest-400 mt-0.5 leading-snug">
-                            Enter the 6 digits and continue without typing a password.
-                          </p>
+                          {isEmailValid && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
                         </div>
                       </div>
                     </div>
@@ -1223,10 +1145,13 @@ export default function AuthPage() {
                     <button
                       type="submit"
                       disabled={loading || !isEmailValid}
-                      className="w-full cyber-button-primary py-3.5 min-h-[48px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                      className="group w-full cyber-button-primary py-3.5 min-h-[48px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-all active:scale-[0.99] cursor-pointer"
                     >
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                      <span>Send Verification Code</span>
+                      <span>Send 6-Digit Code</span>
+                      {!loading && (
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      )}
                     </button>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-forest-400">
@@ -1280,7 +1205,13 @@ export default function AuthPage() {
                         </span>
                       </div>
 
-                      <OtpPinInput value={otpCode} onChange={setOtpCode} disabled={loading} idPrefix="login-otp" />
+                      <OtpPinInput
+                        value={otpCode}
+                        onChange={setOtpCode}
+                        disabled={loading}
+                        idPrefix="login-otp"
+                        autoFocus
+                      />
 
                       <div className="h-1 w-full rounded-full bg-forest-800 overflow-hidden mt-3">
                         <div
@@ -1293,7 +1224,7 @@ export default function AuthPage() {
                     <button
                       type="submit"
                       disabled={loading || otpCode.length < 6}
-                      className="w-full cyber-button-primary py-3.5 min-h-[48px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-45 cursor-pointer"
+                      className="w-full cyber-button-primary py-3.5 min-h-[48px] rounded-xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-45 transition-all active:scale-[0.99] cursor-pointer"
                     >
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
                       <span>Verify &amp; Sign In</span>
@@ -1315,7 +1246,7 @@ export default function AuthPage() {
               </div>
             )}
 
-            {/* INLINE FORGOT PASSWORD (TRIGGERED FROM SIGN IN / REGISTER) */}
+            {/* INLINE FORGOT PASSWORD */}
             {forgotMode && (
               <div
                 key={`panel-forgot-${otpSent ? (recoveryCodeVerified ? 'reset' : 'otp') : 'email'}`}
@@ -1387,7 +1318,13 @@ export default function AuthPage() {
                           {timer > 0 ? `${timer}s` : 'Expired'}
                         </span>
                       </div>
-                      <OtpPinInput value={otpCode} onChange={setOtpCode} disabled={loading} idPrefix="rec-otp" />
+                      <OtpPinInput
+                        value={otpCode}
+                        onChange={setOtpCode}
+                        disabled={loading}
+                        idPrefix="rec-otp"
+                        autoFocus
+                      />
                     </div>
 
                     <button

@@ -29,27 +29,29 @@ export function ClearancePassCard({ mode, name }: ClearancePassCardProps) {
       pill: 'WELCOME BACK',
       headline: 'Good to see you again.',
       body: 'Pick up right where you left off. Your personalized roadmap, saved colleges, and AI companion are ready for you.',
-      note: 'Sign in with your password, social login, or Instant OTP.',
+      note: 'Sign in with password, social login, or Instant OTP.',
       icon: ArrowUpRight,
     },
     signup: {
       pill: 'WELCOME TO NEXORA',
-      headline: firstName ? `Welcome aboard, ${firstName}.` : 'Your personal learning space starts here.',
-      body: 'Fill in your details to set up your Nexora Personal account so your roadmap, career insights, and tools adapt cleanly to you.',
+      headline: firstName
+        ? `Welcome aboard, ${firstName}.`
+        : 'Your personal learning space starts here.',
+      body: 'Create your Nexora Personal account so AEI calibrates your eligibility, Skills Zone growth, and roadmap cleanly to you.',
       note: 'Takes under a minute · Built for Nexora Personal',
       icon: Sparkles,
     },
     otp: {
       pill: 'QUICK RETURN ACCESS',
       headline: 'Back in a few seconds.',
-      body: 'Already registered with us? Enter your email to get a single-use 6-digit code straight in your inbox — no password needed.',
-      note: 'For registered accounts · New users please register first',
+      body: 'Already registered with us? Enter your email to receive a single-use 6-digit sign-in code in your inbox — no password needed.',
+      note: 'Instant passwordless access for registered accounts.',
       icon: MailCheck,
     },
     forgot: {
       pill: 'ACCOUNT RECOVERY',
       headline: 'Let’s get you back in.',
-      body: 'Enter your registered email, confirm the 6-digit code sent to your inbox, and set a fresh password for your account.',
+      body: 'Enter your registered email, confirm the 6-digit recovery code from your inbox, and set a fresh password.',
       note: 'Your saved progress and vault stay safely intact.',
       icon: KeyRound,
     },
@@ -58,7 +60,6 @@ export function ClearancePassCard({ mode, name }: ClearancePassCardProps) {
   const current = greetingMap[mode];
   const BadgeIcon = current.icon;
 
-  // Typewriter animation state anchored to mode changes (does not reset mid-typing when name changes on login/otp; updates smoothly)
   const [typedHeadlineLen, setTypedHeadlineLen] = useState(0);
   const [typedBodyLen, setTypedBodyLen] = useState(0);
 
@@ -73,7 +74,6 @@ export function ClearancePassCard({ mode, name }: ClearancePassCardProps) {
     const headlineText = current.headline;
     const bodyText = current.body;
 
-    // Respect reduced motion preference
     if (
       typeof window !== 'undefined' &&
       window.matchMedia &&
@@ -93,7 +93,7 @@ export function ClearancePassCard({ mode, name }: ClearancePassCardProps) {
       setTypedBodyLen(bIdx);
       if (bIdx < bodyText.length) {
         const ch = bodyText[bIdx - 1];
-        const delay = ch === '.' || ch === ',' ? 110 : 28;
+        const delay = ch === '.' || ch === ',' ? 110 : 26;
         bodyTimer = setTimeout(stepBody, delay);
       }
     };
@@ -104,25 +104,23 @@ export function ClearancePassCard({ mode, name }: ClearancePassCardProps) {
       setTypedHeadlineLen(hIdx);
       if (hIdx < headlineText.length) {
         const ch = headlineText[hIdx - 1];
-        const delay = ch === '.' || ch === ',' ? 160 : ch === ' ' ? 45 : 58;
+        const delay = ch === '.' || ch === ',' ? 150 : ch === ' ' ? 42 : 54;
         headlineTimer = setTimeout(stepHeadline, delay);
       } else {
-        bodyTimer = setTimeout(stepBody, 220);
+        bodyTimer = setTimeout(stepBody, 200);
       }
     };
 
-    headlineTimer = setTimeout(stepHeadline, 180);
+    headlineTimer = setTimeout(stepHeadline, 160);
 
     return () => {
       cancelled = true;
       if (headlineTimer) clearTimeout(headlineTimer);
       if (bodyTimer) clearTimeout(bodyTimer);
     };
-    // Re-run typewriter cleanly when auth mode switches
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  // If user enters their first name while already finished typing on signup, display full updated headline cleanly
   const headlineComplete = typedHeadlineLen >= current.headline.length;
   const bodyComplete = typedBodyLen >= current.body.length;
 
@@ -134,10 +132,10 @@ export function ClearancePassCard({ mode, name }: ClearancePassCardProps) {
     : current.body.slice(0, typedBodyLen);
 
   return (
-    <div className="h-full flex flex-col justify-between gap-8">
+    <div className="h-full flex flex-col justify-between gap-7">
       {/* Brand Wordmark Header */}
       <div className="flex items-center gap-3.5">
-        <div className="w-11 h-11 rounded-2xl bg-forest-900 border border-forest-700 p-1.5 flex items-center justify-center shrink-0">
+        <div className="w-11 h-11 rounded-2xl bg-forest-900 border border-forest-700 p-1.5 flex items-center justify-center shrink-0 shadow-sm">
           <img src="/logo.png" alt="Nexora Logo" className="w-full h-full object-contain" />
         </div>
         <div>
@@ -150,22 +148,21 @@ export function ClearancePassCard({ mode, name }: ClearancePassCardProps) {
         </div>
       </div>
 
-      {/* Typewriter Welcome / Return Greeting with Zero Layout Shift */}
+      {/* Typewriter Greeting */}
       <div className="space-y-4 my-auto">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-900 border border-forest-700 font-mono text-[10px] font-bold uppercase tracking-widest text-cloud">
           <BadgeIcon className="w-3 h-3" />
           <span>{current.pill}</span>
         </span>
 
-        {/* Grid stacking reserves exact height while typing with zero overlap */}
         <div className="grid">
           <h2
             aria-hidden="true"
-            className="col-start-1 row-start-1 font-display text-3xl sm:text-[2.15rem] font-semibold leading-[1.12] tracking-tight opacity-0 select-none pointer-events-none"
+            className="col-start-1 row-start-1 font-display text-3xl sm:text-[2.1rem] font-semibold leading-[1.12] tracking-tight opacity-0 select-none pointer-events-none"
           >
             {current.headline}
           </h2>
-          <h2 className="col-start-1 row-start-1 font-display text-3xl sm:text-[2.15rem] font-semibold text-foreground leading-[1.12] tracking-tight">
+          <h2 className="col-start-1 row-start-1 font-display text-3xl sm:text-[2.1rem] font-semibold text-foreground leading-[1.12] tracking-tight">
             <span>{displayedHeadline}</span>
             {!headlineComplete && (
               <span
@@ -194,17 +191,17 @@ export function ClearancePassCard({ mode, name }: ClearancePassCardProps) {
           </p>
         </div>
 
-        <div className="pt-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-forest-900/75 border border-forest-800 text-xs text-forest-200">
+        <div className="pt-1">
+          <div className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-forest-900/75 border border-forest-800 text-xs text-forest-200">
             <ShieldCheck className="w-4 h-4 text-cloud shrink-0" />
             <span>{current.note}</span>
           </div>
         </div>
       </div>
 
-      {/* Minimal Footer */}
-      <div className="hidden lg:block pt-2 border-t border-forest-800/80 text-[11px] font-mono uppercase tracking-widest text-forest-400">
-        Adaptive Educational Intelligence · Personal
+      <div className="pt-4 border-t border-forest-800/80 flex items-center justify-between text-[11px] font-mono text-forest-400">
+        <span>AEI ADAPTIVE SETUP</span>
+        <span className="text-cloud/85">ENCRYPTED AUTH</span>
       </div>
     </div>
   );
