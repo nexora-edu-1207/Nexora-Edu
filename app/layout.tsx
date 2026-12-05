@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Urbanist } from 'next/font/google';
+import localFont from 'next/font/local';
 import '../styles/globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -7,9 +7,9 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { CyberToastProvider } from '@/components/CyberToast';
 import { GlobalGridBackdrop } from '@/components/ui/GlobalGridBackdrop';
 
-const urbanist = Urbanist({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+const urbanist = localFont({
+  src: './fonts/Urbanist-Variable.woff2',
+  weight: '100 900',
   variable: '--font-urbanist',
   display: 'swap',
 });
