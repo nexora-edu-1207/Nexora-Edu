@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
 interface NexoraIntroProps {
+  onStartExit?: () => void;
   onComplete: () => void;
 }
 
@@ -15,51 +16,100 @@ interface ParticleDef {
   opacity: number;
 }
 
-export default function NexoraIntro({ onComplete }: NexoraIntroProps) {
-  const [phase, setPhase] = useState<'particles' | 'text' | 'tagline' | 'exit'>('particles');
+const BRAND_WORD = 'NEXORA';
+
+export default function NexoraIntro({ onStartExit, onComplete }: NexoraIntroProps) {
+  const [logoVisible, setLogoVisible] = useState(false);
+  const [typedLen, setTypedLen] = useState(0);
+  const [showSubscript, setShowSubscript] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase('text'), 350);
-    const t2 = setTimeout(() => setPhase('tagline'), 1550);
-    const t3 = setTimeout(() => setPhase('exit'), 2700);
-    const t4 = setTimeout(onComplete, 3550);
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion) {
+      setLogoVisible(true);
+      setTypedLen(BRAND_WORD.length);
+      setShowSubscript(true);
+      const tStart = setTimeout(() => {
+        setIsExiting(true);
+        onStartExit?.();
+      }, 450);
+      const tDone = setTimeout(onComplete, 900);
+      return () => {
+        clearTimeout(tStart);
+        clearTimeout(tDone);
+      };
+    }
+
+    let cancelled = false;
+    const timers: Array<ReturnType<typeof setTimeout>> = [];
+
+    // 1. Logo slides in smoothly on the left
+    timers.push(setTimeout(() => !cancelled && setLogoVisible(true), 160));
+
+    // 2. Write "NEXORA" letter-by-letter beside the logo
+    for (let i = 1; i <= BRAND_WORD.length; i += 1) {
+      timers.push(
+        setTimeout(() => {
+          if (!cancelled) setTypedLen(i);
+        }, 420 + i * 165)
+      );
+    }
+
+    // 3. Reveal "Powered By AEI" subscript directly beneath NEXORA beside logo
+    timers.push(setTimeout(() => !cancelled && setShowSubscript(true), 1620));
+
+    // 4. Begin smooth cross-fade into HomePage
+    timers.push(
+      setTimeout(() => {
+        if (!cancelled) {
+          setIsExiting(true);
+          onStartExit?.();
+        }
+      }, 2700)
+    );
+
+    // 5. Complete unmount once cross-fade finishes
+    timers.push(
+      setTimeout(() => {
+        if (!cancelled) onComplete();
+      }, 3600)
+    );
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-      clearTimeout(t4);
+      cancelled = true;
+      timers.forEach((t) => clearTimeout(t));
     };
-  }, [onComplete]);
+  }, [onStartExit, onComplete]);
 
   const particles: ParticleDef[] = useMemo(() => {
-    return Array.from({ length: 36 }, (_, i) => {
+    return Array.from({ length: 28 }, (_, i) => {
       const seed = i * 137.508;
       return {
         left: `${(seed * 0.71) % 100}%`,
         top: `${(seed * 0.53) % 100}%`,
         delay: `${(i * 0.19) % 3}s`,
-        duration: `${2.5 + (i * 0.13) % 3}s`,
+        duration: `${2.5 + ((i * 0.13) % 3)}s`,
         size: `${1 + (i % 3)}px`,
-        opacity: 0.16 + (i % 5) * 0.09,
+        opacity: 0.14 + (i % 4) * 0.08,
       };
     });
   }, []);
 
-  const letters = ['N', 'E', 'X', 'O', 'R', 'A'];
-  const isExiting = phase === 'exit';
-  const showCenter = phase !== 'particles';
-  const showTagline = phase === 'tagline' || phase === 'exit';
+  const typingDone = typedLen >= BRAND_WORD.length;
 
   return (
     <div
       className={`nexora-intro-root${isExiting ? ' nexora-intro-exit' : ''}`}
       role="status"
-      aria-label="Nexora — Loading"
+      aria-label="Nexora — Adaptive Educational Intelligence"
     >
       <div className="nexora-bg-orb nexora-bg-orb-1" />
       <div className="nexora-bg-orb nexora-bg-orb-2" />
-      <div className="nexora-bg-orb nexora-bg-orb-3" />
       <div className="nexora-grid-overlay" />
 
       <div className="nexora-particles">
@@ -80,50 +130,66 @@ export default function NexoraIntro({ onComplete }: NexoraIntroProps) {
         ))}
       </div>
 
-      {/* ── Main centre content ── */}
-      <div className={`nexora-intro-center${showCenter ? ' nexora-intro-center-visible' : ''}`}>
-        <img
-          src="/logo.png"
-          alt="Nexora"
-          className="w-16 h-16 sm:w-20 sm:h-20 object-contain mb-5 opacity-95"
-        />
-        <div className="nexora-letters-wrap" aria-label="NEXORA">
-          {letters.map((letter, i) => (
-            <span
-              key={i}
-              className="nexora-letter"
-              style={{ animationDelay: `${0.04 + i * 0.08}s` }}
-              aria-hidden="true"
-            >
-              {letter}
-            </span>
-          ))}
-        </div>
-
-        <div className="nexora-underline" style={{ transitionDelay: '0.6s' }} />
-
-        <div className="nexora-dot-row" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="nexora-dot"
-              style={{ animationDelay: `${0.7 + i * 0.16}s` }}
+      {/* Horizontal Logo-Left + Animated Writing NEXORA + Powered By AEI Subscript Lockup */}
+      <div className="relative z-10 px-6 flex items-center justify-center">
+        <div className="flex items-center gap-4 sm:gap-6 md:gap-7">
+          {/* Left Emblem: Enters from slight left offset */}
+          <div
+            className={`shrink-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              logoVisible
+                ? 'opacity-100 translate-x-0 scale-100'
+                : 'opacity-0 -translate-x-5 scale-90'
+            }`}
+          >
+            <img
+              src="/logo.png"
+              alt="Nexora Logo"
+              className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain drop-shadow-[0_14px_32px_rgba(0,0,0,0.75)]"
             />
-          ))}
+          </div>
+
+          {/* Right Brand Stack: Written NEXORA + Subscript "Powered By AEI" */}
+          <div className="flex flex-col items-start text-left">
+            {/* Zero-shift grid container reserving full NEXORA width during letter-by-letter write */}
+            <div className="grid items-center">
+              <span
+                aria-hidden="true"
+                className="col-start-1 row-start-1 font-title text-4xl sm:text-6xl md:text-7xl font-black tracking-[0.16em] leading-none opacity-0 select-none pointer-events-none"
+              >
+                {BRAND_WORD}
+              </span>
+
+              <h1 className="col-start-1 row-start-1 font-title text-4xl sm:text-6xl md:text-7xl font-black tracking-[0.16em] leading-none text-cloud flex items-center">
+                <span>{BRAND_WORD.slice(0, typedLen)}</span>
+                {logoVisible && !typingDone && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block w-[3px] h-[0.82em] bg-cloud ml-1.5 rounded-full animate-pulse"
+                  />
+                )}
+              </h1>
+            </div>
+
+            {/* Subscript Directly Underneath NEXORA Beside the Logo */}
+            <div
+              className={`mt-2 sm:mt-2.5 flex items-center gap-2 transition-all duration-700 ease-out ${
+                showSubscript
+                  ? 'opacity-100 translate-y-0'
+                  : 'opacity-0 translate-y-2'
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="font-mono text-[11px] sm:text-xs md:text-sm font-semibold tracking-[0.18em] uppercase text-forest-200">
+                Powered By <span className="text-cloud font-bold">AEI</span>
+              </span>
+            </div>
+          </div>
         </div>
-
-        <p className={`nexora-tagline${showTagline ? ' nexora-tagline-visible' : ''}`}>
-          Adaptive Educational Intelligence
-        </p>
-
-        <p className={`nexora-subtagline${showTagline ? ' nexora-subtagline-visible' : ''}`}>
-          Initializing Personal &amp; Campus AEI&hellip;
-        </p>
       </div>
 
       <div className="nexora-version-badge" aria-hidden="true">
         <span className="nexora-version-dot" />
-        <span>POWERED BY AEI &middot; NEXORAEDU.CO.IN</span>
+        <span>NEXORAEDU.CO.IN</span>
       </div>
     </div>
   );
